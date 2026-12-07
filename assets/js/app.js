@@ -650,7 +650,7 @@
   }
   async function openCard() {
     const p = pledge();
-    const url = location.host || 'the-space-between-us.vercel.app';
+    const url = location.host || 'the-space-between-us-lilac.vercel.app';
     const s = sheet(`<h2>나의 실천 카드</h2><p class="small">만드는 중이에요…</p>`);
     let card;
     try { card = await window.TSBUShare.makeCard({ pledge: p.text, capacity: p.capLine, url, scene: shapeFor() }); }
