@@ -10,13 +10,13 @@
   <link rel="stylesheet" href="/assets/css/hahmlet.css">
   <style>
     :root {
-      --ivory: #F1EFE7; --mist: #DDE5DB; --sage: #809589; --terra: #CD986C; --forest: #344D41;
-      --ink: #2C4237; --ink-2: #55695D; --line: rgba(52, 77, 65, .18);
+      --ivory: #F4F3F9; --mist: #E4E6F5; --sage: #7E98CC; --terra: #7B5CC0; --forest: #263057;
+      --ink: #263057; --ink-2: #59607F; --line: rgba(38, 48, 87, .15); --violet-ink: #6A4DB0;
       --serif: 'Hahmlet Variable', serif;
       --sans: 'Pretendard Variable', Pretendard, sans-serif;
     }
     * { box-sizing: border-box; }
-    html, body { margin: 0; height: 100%; background: #E3E5DC; overflow: hidden; }
+    html, body { margin: 0; height: 100%; background: #E4E4EE; overflow: hidden; }
     body { font-family: var(--sans); color: var(--ink); word-break: keep-all; -webkit-font-smoothing: antialiased; }
     .deck { position: fixed; inset: 0; }
     .slide {
@@ -60,7 +60,7 @@
     .rows span { display: block; font-size: 24px; color: var(--ink-2); margin-top: 8px; }
 
     /* 3 공동체와 역량 */
-    #s3 .cols { display: grid; grid-template-columns: 1fr 1.1fr 1.1fr; gap: 0; margin-top: 52px; }
+    #s3 .cols { display: grid; grid-template-columns: 1fr 1.1fr 1.1fr; gap: 0; margin-top: 40px; }
     #s3 .col { padding: 0 48px; border-left: 1.5px solid var(--line); }
     #s3 .col:first-child { padding-left: 0; border-left: 0; }
     #s3 h3 { font-size: 28px; font-weight: 700; color: var(--ink-2); margin-bottom: 22px; }
@@ -77,7 +77,7 @@
     #s4 .h2 { font-size: 54px; }
     .phones { display: flex; gap: 50px; margin-top: 34px; }
     .phone { width: 280px; }
-    .phone .frame { width: 280px; height: 607px; border-radius: 38px; overflow: hidden; border: 1.5px solid rgba(52, 77, 65, .22); box-shadow: 0 24px 60px rgba(44, 66, 55, .16); background: var(--ivory); }
+    .phone .frame { width: 280px; height: 607px; border-radius: 38px; overflow: hidden; border: 1.5px solid rgba(52, 77, 65, .22); box-shadow: 0 24px 60px rgba(38, 48, 87, .16); background: var(--ivory); }
     .phone img { width: 100%; display: block; }
     .phone p { font-size: 22px; line-height: 1.45; margin-top: 18px; color: var(--ink); }
     .phone p b { display: block; color: var(--forest); font-size: 24px; }
@@ -95,7 +95,7 @@
 
     /* 5 맺음 */
     #s5 { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-    #s5 .msg { font-family: var(--serif); font-size: 60px; line-height: 1.55; color: var(--forest); font-weight: 500; margin-top: 40px; }
+    #s5 .msg { font-family: var(--serif); font-size: 48px; line-height: 1.7; color: var(--forest); font-weight: 500; margin-top: 40px; }
     #s5 .sub { font-size: 28px; color: var(--ink-2); margin-top: 48px; }
 
     /* 부록 */
@@ -149,7 +149,7 @@
         <div><b>친구</b><p>나 없이 쌓인 추억 사이에 앉아 있을 때<span>관계적 배제, 친밀도의 차이</span></p></div>
         <div><b>직장</b><p>모두를 챙기는 자리에서 정작 혼자일 때<span>역할적 고립, 관계적 신뢰의 어려움</span></p></div>
       </div>
-      <p class="muted" style="font-size:23px;line-height:1.55;margin-top:30px">모든 소외를 트라우마로 보지는 않는다. 다만 소외가 쌓이면 마음을 표현하고 도움을 청하는 길, 곧 사회적 지지에 닿는 길이 좁아질 수 있다는 점에 주목했다.</p>
+      <p class="muted" style="font-size:23px;line-height:1.55;margin-top:30px">모든 소외를 트라우마로 보지는 않는다. 다만 사회적 지지는 트라우마 이후 회복을 돕는 중요한 보호 요인이고, 소외가 쌓이면 마음을 표현하고 도움을 청하는 길, 곧 그 지지에 닿는 길이 좁아질 수 있다.</p>
     </div>
   </section>
 
@@ -157,12 +157,13 @@
   <section class="slide" id="s3">
     <p class="h-chapter">2 <span class="t">공동체, 장벽, 키울 역량</span></p>
     <h2 class="h2">의도가 없어도, 소외는 일어난다.</h2>
+    <p class="body muted" style="margin-top:14px;font-size:27px">평소 묻힌 말을 알아차리는 공동체가, 힘든 일이 닥쳤을 때 누구도 혼자 두지 않는 공동체가 된다.</p>
     <div class="cols">
       <div class="col">
         <h3>Community</h3>
-        <p class="lead">관계 기반의<br>작은 공동체</p>
-        <p class="body">가족, 친구, 직장 팀처럼 반복해서 만나고 서로에게 영향을 주는 공동체. 변화의 주체는 소외를 겪는 사람만이 아니라 구성원 모두다.</p>
-        <p class="body muted" style="margin-top:22px;font-size:23px">자산: 함께한 시간, 기존의 신뢰, 단톡방 같은 소통 채널, 서로 다른 경험</p>
+        <p class="lead">단톡방으로 이어진<br>관계 기반 공동체</p>
+        <p class="body">가족, 친구, 직장 팀. 세 관계 모두 단톡방이라는 같은 공간을 가진다. 소외가 일어나는 곳도, 다시 잇는 곳도 그 대화방이다. 변화의 주체는 구성원 모두.</p>
+        <p class="body muted" style="margin-top:18px;font-size:23px">자산: 단톡방이라는 소통 채널, 함께한 시간과 신뢰, 서로 다른 경험</p>
       </div>
       <div class="col">
         <h3>Barriers</h3>
@@ -191,22 +192,22 @@
   <section class="slide" id="s4">
     <div>
       <p class="h-chapter">3 <span class="t">Social Action</span></p>
-      <h2 class="h2">두 사람의 자리에서 바라보는<br>3분 인터랙티브 스토리</h2>
+      <h2 class="h2">반전이 있는<br>3분 단톡방 이야기</h2>
       <div class="phones">
-        <div class="phone"><div class="frame"><img src="/assets/img/slides/s1.jpg" alt="그 사람의 자리 화면"></div><p><b>그 사람의 자리</b>소외를 느낀 사람의 속마음을 들여다보고</p></div>
-        <div class="phone"><div class="frame"><img src="/assets/img/slides/s2.jpg" alt="다른 사람의 자리 화면"></div><p><b>다른 사람의 자리</b>자리를 바꿔, 내가 할 행동을 고르면</p></div>
-        <div class="phone"><div class="frame"><img src="/assets/img/slides/s3.jpg" alt="선택이 만든 거리 화면"></div><p><b>선택이 만든 거리</b>의도와 영향, 그리고 원 사이의 거리가 달라진다</p></div>
+        <div class="phone"><div class="frame"><img src="/assets/img/slides/chat1.jpg" alt="대화방 화면"></div><p><b>무리 안쪽에서</b>평범한 답장을 고르는 동안 원 하나가 조용히 멀어진다</p></div>
+        <div class="phone"><div class="frame"><img src="/assets/img/slides/chat2.jpg" alt="하린의 화면"></div><p><b>반전, 하린의 화면</b>같은 대화 속 썼다 지운 말과 속마음, 답장 0개</p></div>
+        <div class="phone"><div class="frame"><img src="/assets/img/slides/chat3.jpg" alt="다시, 그 순간 화면"></div><p><b>다시, 그 순간</b>알아차려야만 보이는 선택이 원을 다시 잇는다</p></div>
       </div>
     </div>
     <div class="side">
       <div class="qr" id="qr" aria-label="캠페인 QR 코드"></div>
       <p class="url" id="url"></p>
       <h3>배포</h3>
-      <p class="body">개인 인스타그램 스토리와 카카오톡으로 관계망에 공유. 체험을 마치면 실천 카드를 만들어 자기 스토리에 다시 나눌 수 있다.</p>
+      <p class="body">개인 인스타그램 스토리와 카카오톡으로 관계망에 공유. 체험을 마친 사람은 실천 카드와 안부 한 줄로 또 다른 사람에게 닿는다.</p>
       <h3>반응</h3>
       <div class="stats">
         <div><b data-stat="visitors">—</b><span>방문</span></div>
-        <div><b data-stat="started">—</b><span>이야기 시작</span></div>
+        <div><b data-stat="reveal">—</b><span>반전까지</span></div>
         <div><b data-stat="completed">—</b><span>체험 완료</span></div>
       </div>
       <p class="stats-note" id="stats-note">Vercel Analytics, 12월 9일 집계 예정</p>
@@ -216,7 +217,7 @@
   <!-- 5. 맺음 -->
   <section class="slide" id="s5">
     <div data-field="ring" style="width:520px;height:390px"></div>
-    <p class="msg">우리가 모두 같은 마음을 가질 필요는 없습니다.<br>다만 서로 다른 마음을 가진 사람도<br>‘우리’ 안에 머물 수 있어야 합니다.</p>
+    <p class="msg">어떤 공동체에 속해 있어도 때때로 외로움을 느낄 수 있습니다.<br><span style="color:var(--violet-ink)">그리고 우리는 나도 모르게, 누군가에게 그런 순간을 만들기도 합니다.</span><br>소속감은 공동체가 함께 만들어가는 경험입니다.</p>
     <p class="sub">THE SPACE BETWEEN US · 임수연</p>
   </section>
 
@@ -225,10 +226,10 @@
     <p class="appx-tag">부록 A</p>
     <h2 class="h2" style="margin-top:14px">로직모델</h2>
     <dl class="lm">
-      <div><dt>Problem</dt><dd>관계 기반 공동체 안의 보이지 않는 소외와 정서적 비인정</dd></div>
+      <div><dt>Problem</dt><dd>단톡방으로 이어진 관계 기반 공동체 안의 보이지 않는 소외</dd></div>
       <div><dt>Input</dt><dd>개인 경험, 트라우마·공동체 회복탄력성 개념, 디지털 콘텐츠 제작 역량, 관계망</dd></div>
-      <div><dt>Activity</dt><dd>두 자리의 인터랙티브 스토리, 관점 전환, 의도와 영향 성찰, 실천 약속</dd></div>
-      <div><dt>Output</dt><dd>캠페인 페이지, 방문·완료 수, 실천 카드 공유</dd></div>
+      <div><dt>Activity</dt><dd>반전 구조의 단톡방 스토리, 관점 전환, 알아차림 연습, 실천 약속과 안부 한 줄</dd></div>
+      <div><dt>Output</dt><dd>캠페인 페이지, 방문·반전·완료 수, 실천 카드와 안부 공유</dd></div>
       <div><dt>Short-term<small>기대 변화</small></dt><dd>소외가 생기는 상황과 나의 행동이 미칠 영향에 대한 인식</dd></div>
       <div><dt>Intermediate<small>기대 변화</small></dt><dd>경청, 감정 인정, 정보 공유, 참여 기회 제공 행동의 증가</dd></div>
       <div><dt>Long-term<small>기대 변화</small></dt><dd>소속감과 사회적 지지에 더 쉽게 닿는 회복탄력적인 공동체</dd></div>
@@ -242,16 +243,19 @@
     <h2 class="h2" style="margin-top:14px">설계 원칙, 윤리적 고려, 다음 단계</h2>
     <div class="three">
       <div><h3>세 가지 설계 장치</h3><ul>
-        <li>관점 전환: 소외를 느낀 사람과 곁에 있던 사람, 두 자리를 차례로 경험</li>
-        <li>거리의 시각화: 선택이 닿을 수 있는 영향을 원의 거리와 선으로 상징</li>
-        <li>작은 실천 약속: 체험을 일상의 행동 하나로 연결</li></ul></div>
+        <li>반전과 관점 전환: 무리 안쪽에서 대화한 뒤, 같은 대화를 하린의 화면으로 다시 본다</li>
+        <li>거리의 시각화: 묻힌 메시지마다 원이 조용히 멀어지고, 반전 때 색이 드러난다</li>
+        <li>알아차려야 보이는 선택: 두 번째 기회에서만 나타나는 선택지</li>
+        <li>작은 실천: 실천 약속과 떠오르는 사람에게 안부 한 줄</li></ul></div>
       <div><h3>윤리적 고려</h3><ul>
         <li>정답 맞히기나 공감 능력 진단이 아니다</li>
         <li>선택과 직접 쓴 문장은 저장·전송하지 않고, 방문 수만 익명 집계</li>
         <li>장면은 누구도 특정되지 않도록 각색</li>
-        <li>언제든 멈출 수 있고, 도움받을 곳(<span style="white-space:nowrap">1577-0199</span>, 109)을 안내</li></ul></div>
+        <li>참여자를 탓하지 않도록 ‘의도는 없었다’는 관점을 함께 제시</li>
+        <li>언제든 멈출 수 있고, 개인 경험 입력을 요구하지 않는다</li></ul></div>
       <div><h3>한계와 다음 단계</h3><ul>
         <li>효과는 아직 검증되지 않았다</li>
+        <li>12월 8일 배포 후 반응을 리플렉션에 반영</li>
         <li>사전·사후 탐색 문항으로 인식 변화 살펴보기</li>
         <li>Belonging Map: 익명 실천 약속을 모아 공동체 지도로 보여 주기</li></ul></div>
     </div>
@@ -264,7 +268,7 @@
 <script src="/assets/js/qrcode.js"></script>
 <script>
   /* 발표 당일 숫자만 바꾸면 됩니다 (null이면 — 로 표시) */
-  const RESULTS = { visitors: null, started: null, completed: null, note: 'Vercel Analytics, 12월 9일 집계 예정' };
+  const RESULTS = { visitors: null, reveal: null, completed: null, note: 'Vercel Analytics, 12월 9일 집계 예정' };
   const SITE_URL = 'https://the-space-between-us.vercel.app';
 
   const siteUrl = /^(localhost|127\.|0\.0\.0\.0)/.test(location.hostname) ? SITE_URL : location.origin;
@@ -276,10 +280,10 @@
     const lines = scene.links.map((l) => {
       const a = N[l.a], b = N[l.b];
       const dash = l.dash > 0.6 ? '1.5 6' : l.dash > 0.1 ? '7 5' : '0';
-      return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${COLORS.sage}" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="${dash}" opacity="${l.alpha}"/>`;
+      return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${COLORS.member}" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="${dash}" opacity="${l.alpha}"/>`;
     }).join('');
-    const dots = Object.values(N).map((n) => `${n.ring ? `<circle cx="${n.x}" cy="${n.y}" r="19" fill="none" stroke="${COLORS.forest}" stroke-width="1.6"/>` : ''}<circle cx="${n.x}" cy="${n.y}" r="12.5" fill="${n.color}"/>`).join('');
-    return `<svg class="field" viewBox="0 0 400 300" width="${w}" height="${h}" aria-hidden="true"><circle cx="200" cy="150" r="134" fill="none" stroke="${COLORS.sage}" opacity=".5"/>${lines}${dots}</svg>`;
+    const dots = Object.values(N).map((n) => `${n.ring ? `<circle cx="${n.x}" cy="${n.y}" r="19" fill="none" stroke="${COLORS.ink}" stroke-width="1.6"/>` : ''}<circle cx="${n.x}" cy="${n.y}" r="12.5" fill="${n.color}"/>`).join('');
+    return `<svg class="field" viewBox="0 0 400 300" width="${w}" height="${h}" aria-hidden="true"><circle cx="200" cy="150" r="134" fill="none" stroke="${COLORS.member}" opacity=".5"/>${lines}${dots}</svg>`;
   }
   document.querySelectorAll('[data-field]').forEach((el) => {
     const kind = el.dataset.field;
@@ -295,7 +299,7 @@
     const n = qr.getModuleCount();
     let d = '';
     for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) d += `M${c},${r}h1v1h-1z`;
-    document.getElementById('qr').innerHTML = `<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges"><path d="${d}" fill="#344D41"/></svg>`;
+    document.getElementById('qr').innerHTML = `<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges"><path d="${d}" fill="#263057"/></svg>`;
     document.getElementById('url').textContent = siteUrl.replace(/^https?:\/\//, '');
   })();
 

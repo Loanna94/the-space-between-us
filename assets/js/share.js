@@ -1,6 +1,6 @@
 /* 실천 카드 — 인스타그램 스토리 크기(1080×1920) 이미지 만들기 */
 (function () {
-  const C = { ivory: '#F1EFE7', mist: '#DDE5DB', sage: '#809589', terra: '#CD986C', forest: '#344D41', ink2: '#55695D' };
+  const C = { ivory: '#F4F3F9', mist: '#E4E6F5', sage: '#7E98CC', terra: '#7B5CC0', forest: '#263057', ink2: '#59607F' };
   const SERIF = '"Hahmlet Variable", "Noto Serif KR", serif';
   const SANS = '"Pretendard Variable", Pretendard, "Apple SD Gothic Neo", sans-serif';
 
@@ -58,8 +58,8 @@
     try {
       await Promise.all([
         document.fonts.load(`500 70px ${SERIF}`, pledge + '같은 원 안에서, 다른 거리를 느끼다.'),
-        document.fonts.load(`600 34px ${SANS}`, '나의 실천 약속 이 작은 행동으로 우리 사이의 거리를 바꿔 보겠습니다. THE SPACE BETWEEN US ' + capacity + url),
-        document.fonts.load(`400 36px ${SANS}`, '이 작은 행동으로 우리 사이의 거리를 바꿔 보겠습니다.'),
+        document.fonts.load(`600 34px ${SANS}`, '나의 실천 약속 이 작은 행동으로 우리 사이의 거리를 좁혀 보겠습니다. THE SPACE BETWEEN US ' + capacity + url),
+        document.fonts.load(`400 36px ${SANS}`, '이 작은 행동으로 우리 사이의 거리를 좁혀 보겠습니다.'),
       ]);
     } catch (e) { /* 기본 글꼴로 계속 */ }
 
@@ -74,7 +74,7 @@
     ctx.font = `700 30px ${SANS}`;
     ctx.fillText('THE SPACE BETWEEN US', W / 2, 330);
 
-    drawRing(ctx, W / 2, 640, 168, 6);
+    drawRing(ctx, W / 2, 640, 168, 5);
 
     ctx.fillStyle = C.ink2;
     ctx.font = `600 34px ${SANS}`;
@@ -89,7 +89,7 @@
     y += 24;
     ctx.fillStyle = C.forest;
     ctx.font = `400 36px ${SANS}`;
-    ['이 작은 행동으로', '우리 사이의 거리를 바꿔 보겠습니다.'].forEach((l) => { ctx.fillText(l, W / 2, y); y += 54; });
+    ['이 작은 행동으로', '우리 사이의 거리를 좁혀 보겠습니다.'].forEach((l) => { ctx.fillText(l, W / 2, y); y += 54; });
 
     if (capacity) {
       y += 30;

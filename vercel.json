@@ -2,7 +2,8 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
-    { "source": "/story/:rel", "destination": "/index.html" },
+    { "source": "/start", "destination": "/index.html" },
+    { "source": "/reveal", "destination": "/index.html" },
     { "source": "/complete", "destination": "/index.html" }
   ],
   "headers": [

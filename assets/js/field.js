@@ -5,9 +5,9 @@
   const NS = 'http://www.w3.org/2000/svg';
   const W = 400, H = 300, CX = 200, CY = 150, OUTER_R = 134;
   const COLORS = {
-    sage: '#809589',
-    terra: '#CD986C',
-    forest: '#344D41',
+    member: '#7E98CC',
+    one: '#7B5CC0',
+    ink: '#263057',
   };
   const IDS = ['o', 'm0', 'm1', 'm2', 'm3', 'm4'];
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -34,18 +34,18 @@
   }
 
   // 무리와 한 사람: 무리는 왼쪽에 모여 있고, 그 사람(o)은 distance만큼 떨어져 있다.
-  function cluster({ size = 4, distance = 0.7, dash = 1, me = false, otherLabel = '', meLabel = '', otherRing = 0, linkAlpha = 0.85 } = {}) {
+  function cluster({ size = 4, distance = 0.7, dash = 1, me = false, otherLabel = '', meLabel = '', otherRing = 0, linkAlpha = 0.85, otherColor = null } = {}) {
     const members = size - 1;
     const C = [158, CY];
     const pos = memberPositions(members, C[0], C[1]);
     const nodes = {};
     let nearest = 0;
     pos.forEach((p, i) => {
-      nodes['m' + i] = { x: p[0], y: p[1], color: COLORS.sage, alpha: 1, ring: 0, label: '' };
+      nodes['m' + i] = { x: p[0], y: p[1], color: COLORS.member, alpha: 1, ring: 0, label: '' };
       if (p[0] > pos[nearest][0] + 0.5 || (Math.abs(p[0] - pos[nearest][0]) < 0.5 && p[1] > pos[nearest][1])) nearest = i;
     });
     const ox = C[0] + lerp(64, 152, distance);
-    nodes.o = { x: ox, y: CY + lerp(6, 18, distance), color: COLORS.terra, alpha: 1, ring: otherRing, label: otherLabel };
+    nodes.o = { x: ox, y: CY + lerp(6, 18, distance), color: otherColor || COLORS.one, alpha: 1, ring: otherRing, label: otherLabel };
     if (me) {
       nodes['m' + nearest].ring = 1;
       nodes['m' + nearest].label = meLabel;
@@ -70,7 +70,7 @@
       nodes[id] = {
         x: CX + r * Math.cos(a),
         y: CY + r * Math.sin(a),
-        color: id === 'o' ? COLORS.terra : COLORS.sage,
+        color: id === 'o' ? COLORS.one : COLORS.member,
         alpha: 1,
         ring: id === 'm0' && meLabel ? 1 : 0,
         label: id === 'm0' ? meLabel : id === 'o' ? otherLabel : '',
@@ -97,7 +97,7 @@
         const label = el('text', { class: 'f-label', 'text-anchor': 'middle' }, this.gNodes);
         this.nodes[id] = {
           g, halo, body, label,
-          cur: { x: CX, y: CY, alpha: 0, ring: 0, rgb: hex2rgb(COLORS.sage), la: 0 },
+          cur: { x: CX, y: CY, alpha: 0, ring: 0, rgb: hex2rgb(COLORS.member), la: 0 },
           from: null, to: null, text: '', phase: i * 1.7,
         };
       });
