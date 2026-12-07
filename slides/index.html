@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>THE SPACE BETWEEN US | 발표</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="/assets/css/pretendard.css">
+  <link rel="stylesheet" href="/assets/css/hahmlet.css">
+  <style>
+    :root {
+      --ivory: #F1EFE7; --mist: #DDE5DB; --sage: #809589; --terra: #CD986C; --forest: #344D41;
+      --ink: #2C4237; --ink-2: #55695D; --line: rgba(52, 77, 65, .18);
+      --serif: 'Hahmlet Variable', serif;
+      --sans: 'Pretendard Variable', Pretendard, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: #E3E5DC; overflow: hidden; }
+    body { font-family: var(--sans); color: var(--ink); word-break: keep-all; -webkit-font-smoothing: antialiased; }
+    .deck { position: fixed; inset: 0; }
+    .slide {
+      position: absolute; left: 50%; top: 50%;
+      width: 1920px; height: 1080px;
+      margin: -540px 0 0 -960px;
+      transform: scale(var(--s, .5));
+      background: var(--ivory);
+      padding: 110px 128px;
+      opacity: 0; visibility: hidden;
+      transition: opacity .45s ease, visibility .45s;
+      overflow: hidden;
+    }
+    .slide.on { opacity: 1; visibility: visible; }
+    .wm { font-weight: 800; font-size: 30px; letter-spacing: .02em; color: var(--forest); }
+    .foot { position: absolute; left: 128px; right: 128px; bottom: 64px; display: flex; justify-content: space-between; font-size: 22px; color: var(--ink-2); }
+    h1, h2, h3, p { margin: 0; }
+    .serif { font-family: var(--serif); }
+    .h-chapter { font-size: 26px; font-weight: 700; color: var(--ink-2); margin-bottom: 26px; display: flex; gap: 16px; align-items: center; }
+    .h-chapter .t { font-weight: 500; color: var(--sage); }
+    .h2 { font-family: var(--serif); font-weight: 500; font-size: 64px; line-height: 1.3; color: var(--forest); letter-spacing: -.01em; }
+    .body { font-size: 30px; line-height: 1.6; }
+    .muted { color: var(--ink-2); }
+    svg.field { display: block; }
+
+    /* 1 표지 */
+    #s1 { display: grid; grid-template-columns: 1fr 760px; align-items: center; gap: 40px; padding-top: 90px; }
+    #s1 .big { font-weight: 800; font-size: 132px; line-height: .98; letter-spacing: -.025em; color: var(--forest); }
+    #s1 .tag { font-family: var(--serif); font-size: 48px; color: var(--forest); margin-top: 44px; }
+    #s1 .meta { margin-top: 70px; font-size: 26px; line-height: 1.7; color: var(--ink-2); }
+    #s1 .meta b { color: var(--forest); font-weight: 700; }
+
+    /* 2 문제의식 */
+    #s2 { display: grid; grid-template-columns: 820px 1fr; gap: 110px; }
+    #s2 .q { font-family: var(--serif); font-size: 58px; line-height: 1.45; color: var(--forest); font-weight: 500; }
+    #s2 .then { margin-top: 64px; font-family: var(--serif); font-size: 40px; line-height: 1.5; color: var(--forest); padding-left: 28px; border-left: 4px solid var(--terra); }
+    .rows { border-top: 1.5px solid var(--line); margin-top: 8px; }
+    .rows > div { display: grid; grid-template-columns: 120px 1fr; gap: 24px; padding: 34px 0; border-bottom: 1.5px solid var(--line); }
+    .rows b { font-size: 34px; font-weight: 700; color: var(--forest); }
+    .rows p { font-size: 30px; line-height: 1.5; }
+    .rows span { display: block; font-size: 24px; color: var(--ink-2); margin-top: 8px; }
+
+    /* 3 공동체와 역량 */
+    #s3 .cols { display: grid; grid-template-columns: 1fr 1.1fr 1.1fr; gap: 0; margin-top: 52px; }
+    #s3 .col { padding: 0 48px; border-left: 1.5px solid var(--line); }
+    #s3 .col:first-child { padding-left: 0; border-left: 0; }
+    #s3 h3 { font-size: 28px; font-weight: 700; color: var(--ink-2); margin-bottom: 22px; }
+    #s3 .lead { font-family: var(--serif); font-size: 40px; line-height: 1.35; color: var(--forest); font-weight: 500; margin-bottom: 18px; }
+    #s3 ul { list-style: none; padding: 0; margin: 0; }
+    #s3 li { font-size: 26px; line-height: 1.45; padding: 14px 0; border-bottom: 1px solid var(--line); }
+    #s3 li small { display: block; font-size: 21px; color: var(--ink-2); }
+    #s3 .key { margin-top: 26px; padding: 22px 26px; border-radius: 22px; background: var(--mist); font-size: 26px; line-height: 1.45; color: var(--forest); }
+    #s3 .key b { display: block; font-size: 30px; }
+    #s3 .col p.body { font-size: 26px; line-height: 1.55; }
+
+    /* 4 소셜 액션 */
+    #s4 { display: grid; grid-template-columns: 1fr 470px; gap: 80px; padding-top: 92px; }
+    #s4 .h2 { font-size: 54px; }
+    .phones { display: flex; gap: 50px; margin-top: 34px; }
+    .phone { width: 280px; }
+    .phone .frame { width: 280px; height: 607px; border-radius: 38px; overflow: hidden; border: 1.5px solid rgba(52, 77, 65, .22); box-shadow: 0 24px 60px rgba(44, 66, 55, .16); background: var(--ivory); }
+    .phone img { width: 100%; display: block; }
+    .phone p { font-size: 22px; line-height: 1.45; margin-top: 18px; color: var(--ink); }
+    .phone p b { display: block; color: var(--forest); font-size: 24px; }
+    .side { padding-top: 6px; }
+    .qr { width: 250px; height: 250px; padding: 16px; background: #fff; border-radius: 22px; }
+    .qr svg { width: 100%; height: 100%; display: block; }
+    .url { font-size: 26px; font-weight: 700; color: var(--forest); margin: 18px 0 40px; word-break: break-all; }
+    .side h3 { font-size: 24px; font-weight: 700; color: var(--ink-2); margin: 0 0 12px; }
+    .side .body { font-size: 25px; line-height: 1.55; margin-bottom: 30px; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1.5px solid var(--line); }
+    .stats div { padding: 18px 0 4px; }
+    .stats b { display: block; font-size: 54px; font-weight: 700; color: var(--forest); line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .stats span { font-size: 21px; color: var(--ink-2); }
+    .stats-note { font-size: 19px; color: var(--ink-2); margin-top: 12px; }
+
+    /* 5 맺음 */
+    #s5 { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+    #s5 .msg { font-family: var(--serif); font-size: 60px; line-height: 1.55; color: var(--forest); font-weight: 500; margin-top: 40px; }
+    #s5 .sub { font-size: 28px; color: var(--ink-2); margin-top: 48px; }
+
+    /* 부록 */
+    .appx-tag { font-size: 24px; font-weight: 700; color: var(--sage); }
+    .lm { margin-top: 40px; border-top: 1.5px solid var(--line); }
+    .lm > div { display: grid; grid-template-columns: 330px 1fr; gap: 30px; padding: 19px 0; border-bottom: 1.5px solid var(--line); font-size: 27px; line-height: 1.45; }
+    .lm dt { font-weight: 700; color: var(--forest); }
+    .lm dd { margin: 0; }
+    .lm dt small { display: block; font-weight: 500; font-size: 20px; color: var(--ink-2); }
+    .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 64px; margin-top: 70px; }
+    .three h3 { font-size: 32px; font-weight: 700; color: var(--forest); margin-bottom: 18px; }
+    .three ul { margin: 0; padding-left: 26px; }
+    .three li { font-size: 28px; line-height: 1.5; margin-bottom: 18px; }
+    .three li::marker { color: var(--sage); }
+
+    .counter { position: fixed; right: 22px; bottom: 16px; font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+    .hint { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); font-size: 13px; color: var(--ink-2); transition: opacity .6s; }
+
+    @media print {
+      @page { size: 1920px 1080px; margin: 0; }
+      html, body { overflow: visible; height: auto; background: var(--ivory); }
+      .deck { position: static; }
+      .slide { position: relative; left: 0; top: 0; margin: 0; transform: none; opacity: 1; visibility: visible; page-break-after: always; break-after: page; }
+      .counter, .hint { display: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+  <!-- 1. 표지 -->
+  <section class="slide" id="s1">
+    <div>
+      <h1 class="big">THE SPACE<br>BETWEEN US</h1>
+      <p class="tag">같은 원 안에서, 다른 거리를 느끼다.</p>
+      <p class="meta"><b>Social Action Project</b><br>Psychology of Trauma, Week 13 Capacity Building of Our Communities<br>임수연 · 2026년 12월 9일</p>
+    </div>
+    <div data-field="intro" style="width:760px;height:570px"></div>
+  </section>
+
+  <!-- 2. 문제의식 -->
+  <section class="slide" id="s2">
+    <div>
+      <p class="h-chapter">1 <span class="t">문제의식</span></p>
+      <p class="q">나는 분명 그 공동체의<br>구성원이었다. 그런데 왜<br>때때로 바깥에 있는 것처럼<br>느꼈을까?</p>
+      <p class="then">그리고, 혹시 나도 누군가에게<br>그런 순간을 만들어준 적은 없을까?</p>
+    </div>
+    <div style="padding-top:62px">
+      <div class="rows">
+        <div><b>가족</b><p>다수와 다른 마음이 ‘예민함’으로 여겨질 때<span>정서적 비인정, 참여 기회의 배제</span></p></div>
+        <div><b>친구</b><p>나 없이 쌓인 추억 사이에 앉아 있을 때<span>관계적 배제, 친밀도의 차이</span></p></div>
+        <div><b>직장</b><p>모두를 챙기는 자리에서 정작 혼자일 때<span>역할적 고립, 관계적 신뢰의 어려움</span></p></div>
+      </div>
+      <p class="muted" style="font-size:23px;line-height:1.55;margin-top:30px">모든 소외를 트라우마로 보지는 않는다. 다만 소외가 쌓이면 마음을 표현하고 도움을 청하는 길, 곧 사회적 지지에 닿는 길이 좁아질 수 있다는 점에 주목했다.</p>
+    </div>
+  </section>
+
+  <!-- 3. 공동체와 역량 -->
+  <section class="slide" id="s3">
+    <p class="h-chapter">2 <span class="t">공동체, 장벽, 키울 역량</span></p>
+    <h2 class="h2">의도가 없어도, 소외는 일어난다.</h2>
+    <div class="cols">
+      <div class="col">
+        <h3>Community</h3>
+        <p class="lead">관계 기반의<br>작은 공동체</p>
+        <p class="body">가족, 친구, 직장 팀처럼 반복해서 만나고 서로에게 영향을 주는 공동체. 변화의 주체는 소외를 겪는 사람만이 아니라 구성원 모두다.</p>
+        <p class="body muted" style="margin-top:22px;font-size:23px">자산: 함께한 시간, 기존의 신뢰, 단톡방 같은 소통 채널, 서로 다른 경험</p>
+      </div>
+      <div class="col">
+        <h3>Barriers</h3>
+        <ul>
+          <li>보이지 않는 배제<small>Invisible exclusion</small></li>
+          <li>다수가 기준이 되는 문화<small>Majority norm</small></li>
+          <li>관계와 역할의 비대칭<small>Relational asymmetry</small></li>
+          <li>자기표현의 위축<small>Silencing</small></li>
+        </ul>
+        <div class="key"><b>의도와 영향 사이의 간극</b>Intent–Impact Gap</div>
+      </div>
+      <div class="col">
+        <h3>Capacity</h3>
+        <ul>
+          <li>마음을 알아차리기<small>Compassionate</small></li>
+          <li>판단에 앞서 듣기<small>Supportive</small></li>
+          <li>정보와 기회를 나누기<small>Connected</small></li>
+          <li>선택을 존중하기<small>Empowering</small></li>
+        </ul>
+        <div class="key"><b>관계적 포용 역량</b>Relational Inclusion Capacity</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. 소셜 액션 -->
+  <section class="slide" id="s4">
+    <div>
+      <p class="h-chapter">3 <span class="t">Social Action</span></p>
+      <h2 class="h2">두 사람의 자리에서 바라보는<br>3분 인터랙티브 스토리</h2>
+      <div class="phones">
+        <div class="phone"><div class="frame"><img src="/assets/img/slides/s1.jpg" alt="그 사람의 자리 화면"></div><p><b>그 사람의 자리</b>소외를 느낀 사람의 속마음을 들여다보고</p></div>
+        <div class="phone"><div class="frame"><img src="/assets/img/slides/s2.jpg" alt="다른 사람의 자리 화면"></div><p><b>다른 사람의 자리</b>자리를 바꿔, 내가 할 행동을 고르면</p></div>
+        <div class="phone"><div class="frame"><img src="/assets/img/slides/s3.jpg" alt="선택이 만든 거리 화면"></div><p><b>선택이 만든 거리</b>의도와 영향, 그리고 원 사이의 거리가 달라진다</p></div>
+      </div>
+    </div>
+    <div class="side">
+      <div class="qr" id="qr" aria-label="캠페인 QR 코드"></div>
+      <p class="url" id="url"></p>
+      <h3>배포</h3>
+      <p class="body">개인 인스타그램 스토리와 카카오톡으로 관계망에 공유. 체험을 마치면 실천 카드를 만들어 자기 스토리에 다시 나눌 수 있다.</p>
+      <h3>반응</h3>
+      <div class="stats">
+        <div><b data-stat="visitors">—</b><span>방문</span></div>
+        <div><b data-stat="started">—</b><span>이야기 시작</span></div>
+        <div><b data-stat="completed">—</b><span>체험 완료</span></div>
+      </div>
+      <p class="stats-note" id="stats-note">Vercel Analytics, 12월 9일 집계 예정</p>
+    </div>
+  </section>
+
+  <!-- 5. 맺음 -->
+  <section class="slide" id="s5">
+    <div data-field="ring" style="width:520px;height:390px"></div>
+    <p class="msg">우리가 모두 같은 마음을 가질 필요는 없습니다.<br>다만 서로 다른 마음을 가진 사람도<br>‘우리’ 안에 머물 수 있어야 합니다.</p>
+    <p class="sub">THE SPACE BETWEEN US · 임수연</p>
+  </section>
+
+  <!-- 부록 A. 로직모델 -->
+  <section class="slide" id="a1">
+    <p class="appx-tag">부록 A</p>
+    <h2 class="h2" style="margin-top:14px">로직모델</h2>
+    <dl class="lm">
+      <div><dt>Problem</dt><dd>관계 기반 공동체 안의 보이지 않는 소외와 정서적 비인정</dd></div>
+      <div><dt>Input</dt><dd>개인 경험, 트라우마·공동체 회복탄력성 개념, 디지털 콘텐츠 제작 역량, 관계망</dd></div>
+      <div><dt>Activity</dt><dd>두 자리의 인터랙티브 스토리, 관점 전환, 의도와 영향 성찰, 실천 약속</dd></div>
+      <div><dt>Output</dt><dd>캠페인 페이지, 방문·완료 수, 실천 카드 공유</dd></div>
+      <div><dt>Short-term<small>기대 변화</small></dt><dd>소외가 생기는 상황과 나의 행동이 미칠 영향에 대한 인식</dd></div>
+      <div><dt>Intermediate<small>기대 변화</small></dt><dd>경청, 감정 인정, 정보 공유, 참여 기회 제공 행동의 증가</dd></div>
+      <div><dt>Long-term<small>기대 변화</small></dt><dd>소속감과 사회적 지지에 더 쉽게 닿는 회복탄력적인 공동체</dd></div>
+    </dl>
+    <p class="muted" style="font-size:21px;margin-top:20px">Outcome과 Impact는 기대하는 변화이며, 검증된 효과가 아니다.</p>
+  </section>
+
+  <!-- 부록 B. 설계와 윤리 -->
+  <section class="slide" id="a2">
+    <p class="appx-tag">부록 B</p>
+    <h2 class="h2" style="margin-top:14px">설계 원칙, 윤리적 고려, 다음 단계</h2>
+    <div class="three">
+      <div><h3>세 가지 설계 장치</h3><ul>
+        <li>관점 전환: 소외를 느낀 사람과 곁에 있던 사람, 두 자리를 차례로 경험</li>
+        <li>거리의 시각화: 선택이 닿을 수 있는 영향을 원의 거리와 선으로 상징</li>
+        <li>작은 실천 약속: 체험을 일상의 행동 하나로 연결</li></ul></div>
+      <div><h3>윤리적 고려</h3><ul>
+        <li>정답 맞히기나 공감 능력 진단이 아니다</li>
+        <li>선택과 직접 쓴 문장은 저장·전송하지 않고, 방문 수만 익명 집계</li>
+        <li>장면은 누구도 특정되지 않도록 각색</li>
+        <li>언제든 멈출 수 있고, 도움받을 곳(<span style="white-space:nowrap">1577-0199</span>, 109)을 안내</li></ul></div>
+      <div><h3>한계와 다음 단계</h3><ul>
+        <li>효과는 아직 검증되지 않았다</li>
+        <li>사전·사후 탐색 문항으로 인식 변화 살펴보기</li>
+        <li>Belonging Map: 익명 실천 약속을 모아 공동체 지도로 보여 주기</li></ul></div>
+    </div>
+  </section>
+</div>
+<div class="hint" id="hint">→ 키 또는 화면 오른쪽 클릭으로 넘겨요</div>
+<div class="counter" id="counter"></div>
+
+<script src="/assets/js/field.js"></script>
+<script src="/assets/js/qrcode.js"></script>
+<script>
+  /* 발표 당일 숫자만 바꾸면 됩니다 (null이면 — 로 표시) */
+  const RESULTS = { visitors: null, started: null, completed: null, note: 'Vercel Analytics, 12월 9일 집계 예정' };
+  const SITE_URL = 'https://the-space-between-us.vercel.app';
+
+  const siteUrl = /^(localhost|127\.|0\.0\.0\.0)/.test(location.hostname) ? SITE_URL : location.origin;
+
+  // 정적 원 그림
+  const { cluster, ring, COLORS } = window.TSBUField;
+  function staticSVG(scene, w, h) {
+    const N = scene.nodes;
+    const lines = scene.links.map((l) => {
+      const a = N[l.a], b = N[l.b];
+      const dash = l.dash > 0.6 ? '1.5 6' : l.dash > 0.1 ? '7 5' : '0';
+      return `<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${COLORS.sage}" stroke-width="1.6" stroke-linecap="round" stroke-dasharray="${dash}" opacity="${l.alpha}"/>`;
+    }).join('');
+    const dots = Object.values(N).map((n) => `${n.ring ? `<circle cx="${n.x}" cy="${n.y}" r="19" fill="none" stroke="${COLORS.forest}" stroke-width="1.6"/>` : ''}<circle cx="${n.x}" cy="${n.y}" r="12.5" fill="${n.color}"/>`).join('');
+    return `<svg class="field" viewBox="0 0 400 300" width="${w}" height="${h}" aria-hidden="true"><circle cx="200" cy="150" r="134" fill="none" stroke="${COLORS.sage}" opacity=".5"/>${lines}${dots}</svg>`;
+  }
+  document.querySelectorAll('[data-field]').forEach((el) => {
+    const kind = el.dataset.field;
+    const scene = kind === 'ring' ? ring({ size: 5 }) : cluster({ size: 6, distance: 0.72, dash: 1 });
+    el.innerHTML = staticSVG(scene, parseInt(el.style.width), parseInt(el.style.height));
+  });
+
+  // QR
+  (function () {
+    const qr = qrcode(0, 'M');
+    qr.addData(siteUrl + '/');
+    qr.make();
+    const n = qr.getModuleCount();
+    let d = '';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) d += `M${c},${r}h1v1h-1z`;
+    document.getElementById('qr').innerHTML = `<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges"><path d="${d}" fill="#344D41"/></svg>`;
+    document.getElementById('url').textContent = siteUrl.replace(/^https?:\/\//, '');
+  })();
+
+  // 반응 숫자
+  Object.keys(RESULTS).forEach((k) => {
+    const el = document.querySelector(`[data-stat="${k}"]`);
+    if (el && RESULTS[k] !== null) el.textContent = Number(RESULTS[k]).toLocaleString('ko-KR');
+  });
+  document.getElementById('stats-note').textContent = RESULTS.note;
+
+  // 넘기기
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const counter = document.getElementById('counter');
+  const hint = document.getElementById('hint');
+  let i = Math.max(0, Math.min(slides.length - 1, (parseInt(location.hash.slice(1)) || 1) - 1));
+  function fit() {
+    const s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    document.documentElement.style.setProperty('--s', s);
+  }
+  function show(n) {
+    i = Math.max(0, Math.min(slides.length - 1, n));
+    slides.forEach((el, k) => el.classList.toggle('on', k === i));
+    counter.textContent = `${i + 1} / ${slides.length}`;
+    history.replaceState(null, '', '#' + (i + 1));
+    if (i > 0) hint.style.opacity = 0;
+  }
+  window.addEventListener('resize', fit);
+  document.addEventListener('keydown', (e) => {
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); show(i + 1); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); show(i - 1); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+    else if (e.key === 'f' || e.key === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); }
+  });
+  document.addEventListener('click', (e) => { show(e.clientX > window.innerWidth / 3 ? i + 1 : i - 1); });
+  let tx = null;
+  document.addEventListener('touchstart', (e) => { tx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', (e) => {
+    if (tx === null) return;
+    const dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 40) show(dx < 0 ? i + 1 : i - 1);
+    tx = null;
+  });
+  fit(); show(i);
+</script>
+</body>
+</html>

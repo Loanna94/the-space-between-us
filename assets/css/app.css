@@ -96,7 +96,7 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .f-outer { fill: none; stroke: var(--sage); stroke-width: 1; }
 .f-link { stroke: var(--sage); stroke-width: 1.6; stroke-linecap: round; }
 .f-ring { fill: none; stroke: var(--forest); stroke-width: 1.6; }
-.f-label { font-family: var(--sans); font-size: 12px; font-weight: 600; fill: var(--forest); }
+.f-label { font-family: var(--sans); font-size: 12px; font-weight: 600; fill: var(--forest); paint-order: stroke; stroke: var(--ivory); stroke-width: 4px; stroke-linejoin: round; }
 
 .panel {
   flex: 1;
