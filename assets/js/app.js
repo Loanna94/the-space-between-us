@@ -1,4 +1,4 @@
-/* THE SPACE BETWEEN US — 체험 흐름 (v1.0 단톡방 반전 구조) */
+/* THE SPACE BETWEEN US — 체험 흐름 (v1.2) */
 (function () {
   const T = window.TSBU_CONTENT;
   const { Field, cluster, ring, shape, COLORS } = window.TSBUField;
@@ -15,8 +15,13 @@
   const stageNote = $('#stageNote');
   const setNote = (t) => { stageNote.textContent = t || ''; };
   const ONE = T.outsider;
+  const KEYS = ['h1', 'h2', 'h3'];
 
-  const S = { screen: 'intro', answers: {}, commit: null, custom: '', fast: false, pending: null };
+  const S = {
+    screen: 'intro', filmIdx: 0, answers: {}, dist: 0.3,
+    commit: null, custom: '', fast: false, hold: false, pending: null,
+  };
+  const answered = () => KEYS.filter((k) => S.answers[k] && S.answers[k].harin).length;
 
   /* ---------- 방문 기록(익명 페이지 경로만) ---------- */
   function track(path) {
@@ -29,7 +34,7 @@
 
   /* ---------- 진행 표시 ---------- */
   const PROG = {
-    setup: [0, 0], chat1: [0, 0], reveal: [1, 1], chat2: [1, 1], mirror: [1, 1],
+    film: [0, 0], chat1: [0, 0], reveal: [1, 1], chat2: [1, 1], mirror: [1, 1],
     chat3: [2, 2], message: [3, 3], commit: [3, 3], result: [4, -1],
   };
   const ICON = {
@@ -37,6 +42,7 @@
     info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 11v6" stroke-linecap="round"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>',
     back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
     send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+    down: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>',
   };
   function renderTop() {
     if (S.screen === 'intro') {
@@ -49,15 +55,21 @@
     const segs = T.chapters.map((c, i) => `<span class="${i < done && i !== now ? 'done' : ''}${i === now ? 'now' : ''}"></span>`).join('');
     const label = now >= 0 ? `${now + 1}/${n} ${T.chapters[now]}` : `${n}/${n}`;
     const back = S.screen === 'result' ? `<button class="icon-btn back" data-act="backToCommit" aria-label="실천 약속 다시 고르기">${ICON.back}</button>` : '';
-    top.innerHTML = `${back}<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${done}" aria-valuetext="${label}">${segs}</div>
+    top.innerHTML = `${back}<span class="wordmark wide-only">THE SPACE BETWEEN US</span><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${done}" aria-valuetext="${label}">${segs}</div>
       <button class="icon-btn" data-act="pause" aria-label="잠시 멈추기">${ICON.close}</button>`;
   }
 
   /* ---------- 원 배치 ---------- */
   const dashFor = (d) => Math.min(1, Math.max(0, (d - 0.2) * 1.8));
-  const inside = (d) => cluster({ size: 5, distance: d, dash: dashFor(d), me: true, meLabel: '나', otherColor: COLORS.member });
+  const inside = (d) => cluster({ size: 5, distance: d, dash: dashFor(d), me: true, meLabel: '나', otherColor: COLORS.lilac });
   const withOne = (d, meLabel) => cluster({ size: 5, distance: d, dash: dashFor(d), me: true, meLabel, otherLabel: ONE });
   const together = () => ring({ size: 5, meLabel: '나' });
+  const FILM_FIELD = {
+    together: () => ring({ size: 5, otherColor: COLORS.lilac, otherLabel: ONE }),
+    stepout: () => cluster({ size: 5, distance: 0.66, dash: 1, otherColor: COLORS.lilac, otherLabel: ONE, linkAlpha: 0.6 }),
+    four: () => cluster({ size: 5, distance: 0.92, dash: 1, otherColor: COLORS.lilac, otherAlpha: 0.35, linkAlpha: 0.25 }),
+    inside: () => inside(0.3),
+  };
 
   function stageFor(screen) {
     switch (screen) {
@@ -65,21 +77,25 @@
         field.set(cluster({ size: 6, distance: 0.72, dash: 1 }), { duration: 1400 });
         field.describe('여러 개의 원이 모여 있고, 한 원만 조금 떨어져 있어요.');
         break;
-      case 'setup':
+      case 'film': {
+        const sc = T.film[S.filmIdx];
+        field.set(FILM_FIELD[sc.field](), { duration: 1300, theta: 0 });
+        field.describe(sc.caption);
+        break;
+      }
       case 'chat1':
-        if (screen === 'setup') field.set(inside(0.12), { duration: 1200 });
-        field.describe('다섯 개의 원이 서로 이어져 있어요.');
+        field.set(inside(S.dist), { duration: 900 });
         break;
       case 'reveal':
-        field.set(withOne(0.94, '나'), { duration: 1700 });
-        field.describe('한 원이 다른 색으로 드러났어요. 하린의 원은 무리에서 멀리 떨어져 있어요.');
+        field.set(withOne(S.dist, '나'), { duration: 1700 });
+        field.describe('하린의 원이 다른 색으로 드러났어요.');
         break;
       case 'chat2':
       case 'mirror':
-        field.set(withOne(0.94, '당신'), { duration: 700 });
+        field.set(withOne(S.dist, '당신'), { duration: 700 });
         break;
       case 'chat3':
-        field.set(withOne(0.94, '나'), { duration: 700 });
+        field.set(withOne(S.dist, '나'), { duration: 700 });
         break;
       case 'message':
         field.set(together(), { duration: 1500, outer: 0.85 });
@@ -94,13 +110,20 @@
   }
 
   /* ---------- 사진 ---------- */
+  const person = (x, c) => `<g transform="translate(${x} 0)"><circle cx="0" cy="66" r="9" fill="${c}"/><path d="M-11 104c0-16 5-26 11-26s11 10 11 26z" fill="${c}"/></g>`;
   const PHOTO = {
-    sunrise: '<svg viewBox="0 0 190 142" aria-label="바다 위로 해가 뜨는 사진"><defs><linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9D3F0"/><stop offset="1" stop-color="#F3DCCF"/></linearGradient></defs><rect width="190" height="142" fill="url(#sky1)"/><circle cx="95" cy="88" r="22" fill="#F2B48E"/><rect y="88" width="190" height="54" fill="#7E98CC"/><path d="M20 102h40M82 110h48M142 100h30M40 122h58M120 128h40" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/></svg>',
-    table: '<svg viewBox="0 0 190 142" aria-label="횟집 상차림 사진"><rect width="190" height="142" fill="#DAD5EA"/><circle cx="64" cy="72" r="40" fill="#fff"/><circle cx="64" cy="72" r="31" fill="none" stroke="#7E98CC" stroke-width="2"/><path d="M46 66c8-10 26-10 36 0M48 80c8-6 22-6 32 0" stroke="#F2B48E" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="142" cy="46" r="22" fill="#fff"/><circle cx="142" cy="46" r="9" fill="#A9B8E0"/><circle cx="146" cy="106" r="24" fill="#fff"/><path d="M134 104h24M136 112h20" stroke="#7B5CC0" stroke-opacity=".45" stroke-width="5" stroke-linecap="round"/><path d="M104 12l26 40M112 10l24 40" stroke="#59607F" stroke-width="3" stroke-linecap="round"/></svg>',
-    jump: '<svg viewBox="0 0 190 142" aria-label="바닷가에서 점프하는 사진"><rect width="190" height="142" fill="#D6DEF4"/><rect y="96" width="190" height="46" fill="#7E98CC"/><rect y="118" width="190" height="24" fill="#ECE5D8"/><circle cx="95" cy="38" r="8" fill="#263057"/><path d="M95 47v26M95 54L78 38M95 54l17-16M95 73l-11 16M95 73l11 16" stroke="#263057" stroke-width="5" stroke-linecap="round"/><ellipse cx="95" cy="126" rx="16" ry="3" fill="#263057" opacity=".15"/></svg>',
+    sunrise: '<svg viewBox="0 0 190 142" role="img" aria-label="바다 위로 해가 뜨는 사진"><defs><linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9D3F0"/><stop offset="1" stop-color="#F3DCCF"/></linearGradient></defs><rect width="190" height="142" fill="url(#sky1)"/><circle cx="95" cy="88" r="22" fill="#F2B48E"/><rect y="88" width="190" height="54" fill="#7E98CC"/><path d="M20 102h40M82 110h48M142 100h30M40 122h58M120 128h40" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/></svg>',
+    table: '<svg viewBox="0 0 190 142" role="img" aria-label="횟집 상차림 사진"><rect width="190" height="142" fill="#DAD5EA"/><circle cx="64" cy="72" r="40" fill="#fff"/><circle cx="64" cy="72" r="31" fill="none" stroke="#7E98CC" stroke-width="2"/><path d="M46 66c8-10 26-10 36 0M48 80c8-6 22-6 32 0" stroke="#F2B48E" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="142" cy="46" r="22" fill="#fff"/><circle cx="142" cy="46" r="9" fill="#A9B8E0"/><circle cx="146" cy="106" r="24" fill="#fff"/><path d="M134 104h24M136 112h20" stroke="#7B5CC0" stroke-opacity=".45" stroke-width="5" stroke-linecap="round"/><path d="M104 12l26 40M112 10l24 40" stroke="#59607F" stroke-width="3" stroke-linecap="round"/></svg>',
+    jump: '<svg viewBox="0 0 190 142" role="img" aria-label="바닷가에서 점프하는 사진"><rect width="190" height="142" fill="#D6DEF4"/><rect y="96" width="190" height="46" fill="#7E98CC"/><rect y="118" width="190" height="24" fill="#ECE5D8"/><circle cx="95" cy="38" r="8" fill="#263057"/><path d="M95 47v26M95 54L78 38M95 54l17-16M95 73l-11 16M95 73l11 16" stroke="#263057" stroke-width="5" stroke-linecap="round"/><ellipse cx="95" cy="126" rx="16" ry="3" fill="#263057" opacity=".15"/></svg>',
+    four: `<svg viewBox="0 0 190 142" role="img" aria-label="바닷가에서 네 사람이 함께 찍은 사진"><defs><linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9D3F0"/><stop offset="1" stop-color="#F3DCCF"/></linearGradient></defs><rect width="190" height="142" fill="url(#sky2)"/><circle cx="26" cy="44" r="12" fill="#F2B48E"/><rect y="74" width="190" height="40" fill="#7E98CC"/><rect y="104" width="190" height="38" fill="#ECE5D8"/>${person(46, T.people['지우'].color)}${person(78, T.people['도윤'].color)}${person(110, T.people['민재'].color)}${person(142, T.people['당신'].color)}</svg>`,
   };
 
   /* ---------- 일반 화면 ---------- */
+  const filmChat = (lines) => lines.map((m, i) => {
+    const p = T.people[m.who];
+    return `<div class="msg them mini" style="animation-delay:${0.3 + i * 0.85}s"><i class="av" style="background:${p.color}">${p.initial}</i><div><span class="name">${esc(m.who)}</span><div class="bubble" style="background:${p.tint}">${esc(m.text)}</div></div></div>`;
+  }).join('');
+
   const SCREENS = {
     intro() {
       return {
@@ -108,45 +131,64 @@
           <h1 class="display">${nl(T.meta.headline)}</h1>
           <p class="lede">${nl(T.meta.question)}</p>
           <ul class="notes">
-            <li>친구들의 단톡방에서 시작하는 3분 정도의 이야기예요.</li>
+            <li>친구들의 단톡방에서 시작하는 4분 정도의 이야기예요.</li>
             <li>언제든 멈출 수 있어요. 개인적인 경험을 적거나 공개할 필요는 없어요.</li>
             <li>고른 답장과 쓴 문장은 저장하거나 보내지 않아요.</li>
           </ul></div>`,
-        actions: `<button class="btn btn-primary" data-act="toSetup">이야기 시작하기</button>`,
+        actions: `<button class="btn btn-primary" data-act="toFilm">이야기 시작하기</button>`,
       };
     },
-    setup() {
+    film() {
+      const sc = T.film[S.filmIdx];
+      const last = S.filmIdx === T.film.length - 1;
+      const bar = T.film.map((_, i) => `<span class="${i < S.filmIdx ? 'done' : ''}${i === S.filmIdx ? 'now' : ''}"><i style="animation-duration:${filmTime(i)}ms"></i></span>`).join('');
+      let frame = '';
+      if (sc.chat) frame = `<div class="film-chat">${filmChat(sc.chat)}</div>`;
+      else if (sc.photo) frame = `<div class="film-photo">${PHOTO[sc.photo]}</div>`;
+      else frame = `<div class="film-room"><b>${esc(T.room.name)}<span>${T.room.count}</span></b><span class="badge">새 메시지 24</span></div>`;
       return {
-        html: `<p class="chapter">대화방</p>
-          <h2 class="title">${nl(T.setup.title)}</h2>
-          <p class="body-text">${esc(T.setup.body)}</p>
-          <p class="small">${esc(T.setup.hint)}</p>`,
-        actions: `<button class="btn btn-primary" data-act="toChat1">대화방 들어가기</button>`,
+        html: `<div class="film">
+            <div class="film-bar" aria-hidden="true">${bar}</div>
+            <p class="film-when">${esc(sc.when)}</p>
+            <button class="film-frame" data-act="${last ? 'noop' : 'filmNext'}" aria-label="다음 장면">${frame}</button>
+            <p class="film-caption">${esc(sc.caption)}</p>
+            ${sc.hint ? `<p class="small">${esc(sc.hint)}</p>` : ''}
+          </div>`,
+        actions: last
+          ? `<button class="btn btn-primary" data-act="toChat1">대화방 들어가기</button>`
+          : `<div class="btn-row"><button class="btn btn-ghost" data-act="filmSkip">건너뛰기</button><button class="btn btn-primary" data-act="filmNext">다음</button></div>`,
       };
     },
     reveal() {
       return {
         html: `<h2 class="reveal-title">${nl(T.reveal.title)}</h2>
           <p class="body-text">${esc(T.reveal.body)}</p>
-          <p class="small" style="display:flex;gap:16px;flex-wrap:wrap">
-            <span style="display:flex;gap:8px;align-items:center"><i class="dot one"></i>${ONE}</span>
-            <span style="display:flex;gap:8px;align-items:center"><i class="dot you"></i>당신</span></p>`,
+          <p class="small legend">
+            <span><i class="dot one"></i>${ONE}</span>
+            <span><i class="dot you"></i>당신</span></p>`,
         actions: `<button class="btn btn-primary" data-act="toChat2">${esc(T.reveal.cta)}</button>`,
       };
     },
     mirror() {
       const M = T.mirror;
-      const pairs = M.pairs.map((p) => `<div class="pair">
+      const n = answered();
+      const body = n === 0 ? M.body[0] : n === 3 ? M.body[3] : M.body.some;
+      const pairs = M.pairs.map((p) => {
+        const a = S.answers[p.key] || { text: '', harin: false };
+        return `<div class="pair${a.harin ? ' reached' : ''}">
           <div class="h"><i class="dot one"></i>${ONE} “${esc(p.harin)}”</div>
-          <div class="y"><i class="dot you"></i>당신 “${esc(S.answers[p.me] || '')}”</div></div>`).join('');
+          <div class="y"><i class="dot you"></i>당신 “${esc(a.text)}”${a.harin ? '<em>하린에게 닿은 말</em>' : ''}</div></div>`;
+      }).join('');
       return {
         html: `<p class="chapter">${ONE}의 화면</p>
-          <p class="stat">${nl(M.stat)}</p>
-          <p class="body-text">${esc(M.body)}</p>
+          <p class="stat">${nl(M.stat(n))}</p>
+          <p class="body-text">${esc(body)}</p>
           <div class="pairs"><p>${esc(M.pairsLabel)}</p>${pairs}</div>
-          <p class="body-text">${esc(M.impact)}</p>
+          ${n < 3 ? `<p class="body-text">${esc(M.impact)}</p>` : ''}
           <p class="ask">${nl(M.ask)}</p>`,
-        actions: `<button class="btn btn-primary" data-act="toChat3">${esc(M.cta)}</button>`,
+        actions: n < 3
+          ? `<button class="btn btn-primary" data-act="toChat3">${esc(M.cta)}</button>`
+          : `<button class="btn btn-primary" data-act="toMessage">${esc(M.ctaAll)}</button>`,
       };
     },
     message() {
@@ -160,7 +202,7 @@
             <p class="small" style="margin:0">${esc(M.comfort)}</p>
             <div class="elsewhere"><p>${esc(M.elsewhereLabel)}</p>${elsewhere}</div>
           </div>`,
-        actions: `<button class="btn btn-primary" data-act="toCommit">내가 만들어줄 자리</button>`,
+        actions: `<button class="btn btn-primary" data-act="toCommit">${esc(M.cta)}</button>`,
       };
     },
     commit() {
@@ -171,8 +213,8 @@
             <div class="count"><span id="count">${S.custom.length}</span>/40, 이 문장은 이 기기 밖으로 나가지 않아요.</div></div>`
         : '';
       return {
-        html: `<p class="chapter">내가 만들어줄 자리</p>
-          <h2 class="title">나는 우리 사이의 거리를\n이렇게 좁혀 볼게요.</h2>
+        html: `<p class="chapter">내가 실천할 행동</p>
+          <h2 class="title">${nl(T.commitTitle)}</h2>
           <p class="small">일상에서 해 볼 행동 하나를 골라 주세요.</p>
           <div class="choices" role="radiogroup" aria-label="실천 약속 고르기">${opts}
             <button class="choice" role="radio" data-act="commit" data-v="custom" aria-checked="${S.commit === 'custom'}">직접 쓰기</button></div>
@@ -184,7 +226,7 @@
       const p = pledge();
       const authorLines = T.author.lines.map((l) => `<p>${esc(l)}</p>`).join('');
       return {
-        html: `<h2 class="display" style="font-size:30px">당신이 만들어줄 자리.</h2>
+        html: `<h2 class="display result-title">${nl(T.resultTitle)}</h2>
           <div class="pledge">
             <p class="lead">나의 실천 약속</p>
             <p class="text">${esc(p.text)}</p>
@@ -223,28 +265,67 @@
   }
   const shapeFor = () => shape(S.commit === 'custom' ? 'ring' : S.commit);
 
+  /* ---------- 배경 장면(짧은 영상) ---------- */
+  let filmTimer = null;
+  function filmTime(i) {
+    const sc = T.film[i];
+    if (reduceMotion) return 9000;
+    return 1800 + (sc.chat ? sc.chat.length * 1000 : 900) + sc.caption.length * 40;
+  }
+  function startFilmTimer() {
+    clearTimeout(filmTimer);
+    if (S.filmIdx >= T.film.length - 1) return;
+    filmTimer = setTimeout(() => { if (S.screen === 'film') nextFilm(); }, filmTime(S.filmIdx));
+  }
+  function nextFilm() {
+    if (S.filmIdx < T.film.length - 1) { S.filmIdx++; go('film'); }
+  }
+
   /* ---------- 대화방 ---------- */
   let RUN = 0;
-  const CHAT = { chat1: { head: '나', run: runChat1 }, chat2: { head: ONE, run: runChat2 }, chat3: { head: '다시, 그 순간', run: runChat3 } };
-  const wait = (ms, id) => new Promise((res) => setTimeout(() => res(id === RUN), reduceMotion ? ms * 0.4 : S.fast ? ms * 0.3 : ms));
+  const CHAT = { chat1: runChat1, chat2: runChat2, chat3: runChat3 };
+  const wait = (ms, id) => new Promise((res) => {
+    let left = reduceMotion ? ms * 0.4 : S.fast ? ms * 0.3 : ms;
+    const tick = () => {
+      if (id !== RUN) return res(false);
+      if (S.hold) return setTimeout(tick, 200);
+      if (left <= 0) return res(true);
+      const step = Math.min(left, 100); left -= step; setTimeout(tick, step);
+    };
+    tick();
+  });
 
   function renderChat(screen) {
     const viewer = screen === 'chat2'
       ? `<span class="viewer one">${ONE}의 화면</span>`
       : screen === 'chat3' ? '<span class="viewer me">다시, 그 순간</span>' : '<span class="viewer me">나의 화면</span>';
-    panel.innerHTML = `<div class="room-head"><b>${esc(T.room.name)}<span>${T.room.count}</span></b>${viewer}</div>
-      <div class="chat" id="chat" aria-live="polite"></div>
-      <div class="composer" id="composer"></div>`;
+    panel.innerHTML = `<div class="room">
+        <div class="room-head"><b>${esc(T.room.name)}<span>${T.room.count}</span></b>${viewer}</div>
+        <div class="chat-wrap"><div class="chat" id="chat" aria-live="polite"></div>
+          <button class="jump" id="jump" data-act="jump" hidden>${ICON.down}대화 이어 보기</button></div>
+        <div class="composer" id="composer"></div>
+      </div>`;
     actions.innerHTML = '';
-    idleComposer(screen === 'chat1' ? '화면을 누르면 대화가 빨리 지나가요' : '');
+    S.hold = false;
+    const c = chatEl();
+    c.addEventListener('scroll', () => {
+      const near = c.scrollHeight - c.scrollTop - c.clientHeight < 72;
+      S.hold = !near;
+      $('#jump').hidden = near;
+    }, { passive: true });
+    if (window.ResizeObserver) new ResizeObserver(() => { if (!S.hold) scrollChat(); }).observe(c);
+    idleComposer(screen === 'chat1' ? '화면을 누르면 대화가 빨리 지나가요. 위로 올리면 지난 대화를 볼 수 있어요.' : '');
   }
   const chatEl = () => $('#chat');
   const composer = () => $('#composer');
-  function scrollChat() { const c = chatEl(); if (c) c.scrollTo({ top: c.scrollHeight, behavior: reduceMotion ? 'auto' : 'smooth' }); }
+  function scrollChat(force) {
+    const c = chatEl(); if (!c) return;
+    if (S.hold && !force) return;
+    c.scrollTop = c.scrollHeight;
+  }
 
-  function inputBar(text = '', typing = false) {
-    const empty = !text && !typing;
-    return `<div class="inputbar"><div class="field-in${empty ? ' empty' : ''}" id="inputText">${empty ? '메시지 입력' : esc(text)}${typing ? '<i class="caret"></i>' : ''}</div><span class="send" aria-hidden="true">${ICON.send}</span></div>`;
+  function inputBar() {
+    return `<div class="inputbar"><div class="field-in empty" id="inputText">메시지 입력</div><span class="send" aria-hidden="true">${ICON.send}</span></div>`;
   }
   function idleComposer(hint) {
     const c = composer(); if (!c) return;
@@ -254,37 +335,54 @@
     const c = composer(); if (!c) return;
     c.innerHTML = `${text ? `<p class="sys" style="margin:2px 0 10px">${nl(text)}</p>` : ''}<button class="btn btn-primary" data-act="${act}">${esc(label)}</button>`;
   }
-  function askChoice(options, disabled = new Set()) {
+  function askChoice(options) {
     const c = composer();
-    c.innerHTML = `<p class="replies-label">답장 고르기</p><div class="replies" role="group" aria-label="답장 고르기">${options.map((o) => `<button class="reply" data-act="reply" data-v="${esc(o)}" ${disabled.has(o) ? 'disabled' : ''}>${esc(o)}</button>`).join('')}</div>${inputBar()}`;
-    const first = c.querySelector('.reply:not([disabled])');
-    if (first && document.activeElement && document.activeElement !== document.body) first.focus({ preventScroll: true });
-    return new Promise((res) => { S.pending = res; });
+    c.innerHTML = `<p class="replies-label">답장 고르기</p><div class="replies" role="group" aria-label="답장 고르기">${options.map((o, i) => `<button class="reply" data-act="reply" data-i="${i}">${esc(o.text)}</button>`).join('')}</div>`;
+    S.hold = false; scrollChat(true);
+    return new Promise((res) => { S.pending = (i) => res(i === null ? null : options[+i]); });
+  }
+  function askWrite(m) {
+    const C3 = T.chat3;
+    const c = composer();
+    c.innerHTML = `<p class="replies-label">${esc(C3.suggestLabel)}</p>
+      <div class="replies chips">${m.suggest.map((t) => `<button class="reply" data-act="suggest" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+      <form class="inputbar live" id="liveForm"><label class="sr-only" for="liveInput">하린에게 보낼 말</label>
+        <input id="liveInput" type="text" maxlength="60" placeholder="${esc(C3.placeholder)}" enterkeyhint="send" autocomplete="off">
+        <button class="send" type="submit" id="liveSend" aria-label="보내기" disabled>${ICON.send}</button></form>`;
+    S.hold = false; scrollChat(true);
+    return new Promise((res) => { S.pending = (v) => res(v); });
   }
 
   function lastMsg() { const all = chatEl().querySelectorAll('.msg, .thought, .sys, .typing'); return all[all.length - 1]; }
+  function personOf(who) {
+    const p = T.people[who] || T.people['당신'];
+    const color = who === ONE && S.screen !== 'chat1' ? p.reveal : p.color;
+    return { initial: p.initial, color, tint: p.tint };
+  }
   function appendMsg({ who, text, photo, side = 'them', focus = false }) {
     const c = chatEl(); if (!c) return null;
     const prev = lastMsg();
-    const cont = prev && prev.classList.contains('msg') && prev.dataset.who === who;
-    const isOne = who === ONE && S.screen !== 'chat1';
+    const cont = prev && prev.classList.contains('msg') && prev.dataset.who === who && prev.dataset.side === side;
     const isYou = who === '당신';
     const el = document.createElement('div');
-    el.className = `msg ${side}${cont ? ' cont' : ''}${isOne ? ' one' : ''}${isYou ? ' you' : ''}${focus ? ' focus-target' : ''}`;
-    el.dataset.who = who;
-    const bubble = photo ? `<div class="bubble photo">${PHOTO[photo]}</div>` : `<div class="bubble">${esc(text)}</div>`;
+    el.className = `msg ${side}${cont ? ' cont' : ''}${who === ONE && S.screen !== 'chat1' ? ' one' : ''}${isYou ? ' you' : ''}${focus ? ' focus' : ''}`;
+    el.dataset.who = who; el.dataset.side = side;
+    const p = personOf(who);
+    const bubble = photo
+      ? `<div class="bubble photo">${PHOTO[photo]}</div>`
+      : `<div class="bubble"${side === 'them' ? ` style="background:${p.tint}"` : ''}>${esc(text)}</div>`;
     if (side === 'mine') el.innerHTML = bubble;
-    else el.innerHTML = `<i class="av${isOne ? ' one' : ''}${isYou ? ' you' : ''}"></i><div><span class="name">${esc(who)}</span>${bubble}</div>`;
+    else el.innerHTML = `<i class="av${isYou ? ' you' : ''}" style="background:${p.color}">${p.initial}</i><div><span class="name">${esc(who)}</span>${bubble}</div>`;
     c.appendChild(el);
     scrollChat();
     return el;
   }
   function showTyping(who) {
     const c = chatEl(); if (!c) return () => {};
-    const isOne = who === ONE && S.screen !== 'chat1';
+    const p = personOf(who);
     const el = document.createElement('div');
     el.className = 'typing';
-    el.innerHTML = `<i class="av${isOne ? ' one' : ''}${who === '당신' ? ' you' : ''}" style="width:30px;height:30px;border-radius:50%;background:${isOne ? 'var(--violet)' : 'var(--blue)'};animation:none"></i><div class="bubble"><i></i><i></i><i></i></div>`;
+    el.innerHTML = `<i class="av" style="background:${p.color}">${p.initial}</i><div class="bubble"><i></i><i></i><i></i></div>`;
     c.appendChild(el); scrollChat();
     return () => el.remove();
   }
@@ -305,14 +403,14 @@
     const ms = st.photo ? 800 : 420 + Math.min(900, (st.text || '').length * 32);
     const ok = await wait(ms, id); done();
     if (!ok) return false;
-    const el = appendMsg({ who: st.who, text: st.text, photo: st.photo, focus: st.focus });
-    return el || true;
+    return appendMsg({ who: st.who, text: st.text, photo: st.photo, focus: st.focus }) || true;
   }
   async function typeInput(text, id) {
     const box = $('#inputText'); if (!box) return false;
     box.classList.remove('empty');
-    for (let i = 1; i <= [...text].length; i++) {
-      box.innerHTML = esc([...text].slice(0, i).join('')) + '<i class="caret"></i>';
+    const chars = [...text];
+    for (let i = 1; i <= chars.length; i++) {
+      box.innerHTML = esc(chars.slice(0, i).join('')) + '<i class="caret"></i>';
       if (!(await wait(75, id))) return false;
     }
     return true;
@@ -328,27 +426,51 @@
     return true;
   }
   function resetInput() { const box = $('#inputText'); if (box) { box.classList.add('empty'); box.textContent = '메시지 입력'; } }
+  async function harinTypes(text, id, draft) {
+    if (draft) {
+      if (!(await typeInput(draft, id))) return false;
+      if (!(await wait(900, id))) return false;
+      if (!(await eraseInput(id))) return false;
+      if (!(await wait(400, id))) return false;
+    }
+    if (text) {
+      if (!(await typeInput(text, id))) return false;
+      if (!(await wait(350, id))) return false;
+      resetInput();
+      appendMsg({ who: ONE, text, side: 'mine' });
+    } else resetInput();
+    return true;
+  }
+  const moveDist = (delta) => { S.dist = Math.min(0.94, Math.max(0.18, S.dist + delta)); };
 
   async function runChat1(id) {
     for (const st of T.chat1) {
       if (id !== RUN) return;
       if (st.choice) {
-        const t = await askChoice(st.options);
-        if (t === null || id !== RUN) return;
-        S.answers[st.choice] = t;
+        const opt = await askChoice(st.options);
+        if (opt === null || id !== RUN) return;
+        S.answers[st.choice] = { text: opt.text, harin: !!opt.harin };
         idleComposer('');
-        appendMsg({ who: '나', text: t, side: 'mine' });
+        appendMsg({ who: '나', text: opt.text, side: 'mine' });
+        moveDist(opt.harin ? -0.22 : 0.2);
+        field.set(inside(S.dist), { duration: 2000 });
         if (!(await wait(800, id))) return;
+        for (const r of (opt.harin ? st.replies : st.missed)) {
+          if (!(await other(r, id))) return;
+          if (!(await wait(500, id))) return;
+        }
         continue;
       }
       if (!(await other(st, id))) return;
-      if (st.drift !== undefined) field.set(inside(st.drift), { duration: 2200 });
+      if (st.harin) { moveDist(0.06); field.set(inside(S.dist), { duration: 1600 }); }
       if (!(await wait(620, id))) return;
     }
+    if (answered() < 3) { moveDist(0.1); field.set(inside(S.dist), { duration: 1600 }); }
     endComposer(T.chat1End, '계속', 'toReveal');
   }
 
   async function runChat2(id) {
+    const choiceOf = (k) => T.chat1.find((s) => s.choice === k);
     for (const st of T.chat2) {
       if (id !== RUN) return;
       if (st.thought) {
@@ -357,68 +479,66 @@
         continue;
       }
       if (st.me) {
-        if (!(await other({ who: '당신', text: S.answers[st.me] }, id))) return;
-        if (!(await wait(700, id))) return;
+        const a = S.answers[st.me] || { text: '', harin: false };
+        if (!(await other({ who: '당신', text: a.text }, id))) return;
+        if (!(await wait(600, id))) return;
+        const ch = choiceOf(st.me);
+        for (const r of (a.harin ? ch.replies : ch.missed)) {
+          if (r.who === ONE) { if (!(await harinTypes(r.text, id))) return; }
+          else if (!(await other(r, id))) return;
+          if (!(await wait(500, id))) return;
+        }
+        appendThought(a.harin ? st.reached : st.missed);
+        if (!(await wait(1900, id))) return;
+        continue;
+      }
+      if (st.end) {
+        const n = answered();
+        if (!(await (n >= 2 ? harinTypes('다들 잘 자~', id) : harinTypes('', id, '잘 자~')))) return;
+        if (!(await wait(500, id))) return;
+        appendThought(T.endThought[n]);
+        if (!(await wait(1600, id))) return;
         continue;
       }
       if (st.who === ONE) {
-        if (st.draft) {
-          if (!(await typeInput(st.draft, id))) return;
-          if (!(await wait(900, id))) return;
-          if (!(await eraseInput(id))) return;
-          if (!(await wait(400, id))) return;
-        }
-        if (st.text) {
-          if (!(await typeInput(st.text, id))) return;
-          if (!(await wait(350, id))) return;
-          resetInput();
-          appendMsg({ who: ONE, text: st.text, side: 'mine' });
-        } else resetInput();
+        if (!(await harinTypes(st.text, id, st.draft))) return;
         if (!(await wait(700, id))) return;
         continue;
       }
       if (!(await other(st, id))) return;
       if (!(await wait(560, id))) return;
     }
-    if (!(await wait(800, id))) return;
     endComposer('', '계속', 'toMirror');
   }
 
   async function runChat3(id) {
-    appendSys(T.chat3Intro);
+    const C3 = T.chat3;
+    appendSys(C3.intro, true);
     if (!(await wait(900, id))) return;
-    for (const m of T.chat3) {
-      let focusEl = null;
+    const missed = KEYS.filter((k) => !(S.answers[k] && S.answers[k].harin));
+    for (const k of missed) {
+      const m = C3.moments[k];
       for (const c of m.context) {
-        const el = appendMsg({ who: c.who, text: c.text, focus: c.focus });
-        if (c.focus) focusEl = el;
-        if (!(await wait(450, id))) return;
+        appendMsg({ who: c.who, text: c.text, focus: c.focus });
+        if (!(await wait(420, id))) return;
       }
-      const disabled = new Set();
-      for (;;) {
-        const t = await askChoice(m.options.map((o) => o.text), disabled);
-        if (t === null || id !== RUN) return;
-        const opt = m.options.find((o) => o.text === t);
-        if (opt.notice) {
-          idleComposer('');
-          if (focusEl) focusEl.classList.remove('focus');
-          appendMsg({ who: '나', text: t, side: 'mine' });
-          if (!(await wait(700, id))) return;
-          for (const r of m.replies) {
-            if (!(await other(r, id))) return;
-            if (!(await wait(450, id))) return;
-          }
-          field.set(m.drift === 'ring' ? together() : withOne(m.drift, '나'), { duration: 1800, outer: m.drift === 'ring' ? 0.85 : 0.5 });
-          break;
-        }
-        disabled.add(t);
-        if (focusEl) focusEl.classList.add('focus');
-        appendSys(T.nudge, true);
+      const text = await askWrite(m);
+      if (text === null || id !== RUN) return;
+      idleComposer('');
+      chatEl().querySelectorAll('.msg.focus').forEach((e) => e.classList.remove('focus'));
+      appendMsg({ who: '나', text, side: 'mine' });
+      if (!(await wait(700, id))) return;
+      for (const r of m.replies) {
+        if (!(await other(r, id))) return;
+        if (!(await wait(420, id))) return;
       }
-      if (!(await wait(900, id))) return;
+      moveDist(-0.3);
+      field.set(withOne(S.dist, '나'), { duration: 1500 });
+      if (!(await wait(700, id))) return;
     }
-    appendSys(T.chat3End, true);
-    if (!(await wait(600, id))) return;
+    field.set(together(), { duration: 1800, outer: 0.85 });
+    appendSys(C3.end, true);
+    if (!(await wait(700, id))) return;
     endComposer('', '계속', 'toMessage');
   }
 
@@ -426,9 +546,10 @@
   let swapTimer = null;
   function go(screen, { fade = true } = {}) {
     RUN++;
+    clearTimeout(filmTimer);
     if (S.pending) { const p = S.pending; S.pending = null; p(null); }
     S.screen = screen;
-    S.fast = false;
+    S.fast = false; S.hold = false;
     const isChat = !!CHAT[screen];
     setNote('');
     renderTop();
@@ -436,19 +557,20 @@
     const apply = () => {
       app.classList.toggle('chatmode', isChat);
       app.classList.toggle('commitmode', screen === 'commit');
+      app.dataset.screen = screen;
       panel.classList.remove('out');
       window.scrollTo(0, 0);
       if (isChat) {
         renderChat(screen);
-        const id = RUN;
-        CHAT[screen].run(id);
+        CHAT[screen](RUN);
         return;
       }
       const view = SCREENS[screen]();
       panel.innerHTML = view.html;
       actions.innerHTML = view.actions;
+      if (screen === 'film') startFilmTimer();
       if (fade) {
-        const h = panel.querySelector('h1, h2, .chapter, .stat');
+        const h = panel.querySelector('h1, h2, .chapter, .stat, .film-when');
         if (h && document.activeElement && document.activeElement !== document.body) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
       }
     };
@@ -482,11 +604,13 @@
     return { scrim, close };
   }
   function openPause() {
+    clearTimeout(filmTimer);
     const s = sheet(`<h2>여기서 멈춰도 괜찮아요.</h2>
       <p>이야기는 언제든 처음부터 다시 볼 수 있어요.</p>
-      <div class="btns"><button class="btn btn-primary" data-close>이어서 보기</button>
+      <div class="btns"><button class="btn btn-primary" data-close data-x="resume">이어서 보기</button>
       <button class="btn btn-ghost" data-x="restart">처음으로</button></div>`);
     s.scrim.querySelector('[data-x="restart"]').addEventListener('click', () => { s.close(); restart(); });
+    s.scrim.querySelector('[data-x="resume"]').addEventListener('click', () => { if (S.screen === 'film') startFilmTimer(); });
   }
   function openAbout() {
     sheet(`<h2>이 캠페인에 대해</h2>
@@ -565,7 +689,7 @@
     }
   }
   function restart() {
-    Object.assign(S, { answers: {}, commit: null, custom: '' });
+    Object.assign(S, { answers: {}, dist: 0.3, commit: null, custom: '', filmIdx: 0 });
     go('intro');
   }
 
@@ -582,9 +706,18 @@
     if (b.disabled) return;
     const act = b.dataset.act;
     switch (act) {
-      case 'toSetup': track('/start'); go('setup'); break;
-      case 'toChat1': S.answers = {}; go('chat1'); break;
-      case 'reply': if (S.pending) { const p = S.pending; S.pending = null; p(b.dataset.v); } break;
+      case 'toFilm': track('/start'); S.filmIdx = 0; go('film'); break;
+      case 'filmNext': nextFilm(); break;
+      case 'filmSkip': S.filmIdx = T.film.length - 1; go('film'); break;
+      case 'toChat1': S.answers = {}; S.dist = 0.3; go('chat1'); break;
+      case 'reply': if (S.pending) { const p = S.pending; S.pending = null; p(b.dataset.i); } break;
+      case 'suggest': {
+        const inp = $('#liveInput'); if (!inp) break;
+        inp.value = b.dataset.v; $('#liveSend').disabled = false;
+        inp.focus({ preventScroll: true });
+        break;
+      }
+      case 'jump': S.hold = false; scrollChat(true); $('#jump').hidden = true; break;
       case 'toReveal': track('/reveal'); go('reveal'); break;
       case 'toChat2': go('chat2'); break;
       case 'toMirror': go('mirror'); break;
@@ -609,7 +742,7 @@
         break;
       }
       case 'shareLink': {
-        const data = { title: 'THE SPACE BETWEEN US', text: '함께 있지만, 혼자였던 순간. 친구들의 단톡방에서 시작하는 3분 이야기', url: location.origin + '/' };
+        const data = { title: 'THE SPACE BETWEEN US', text: '함께 있지만, 혼자였던 순간. 친구들의 단톡방에서 시작하는 이야기', url: location.origin + '/' };
         if (navigator.share) { try { await navigator.share(data); } catch (err) { /* 취소 */ } }
         else toast((await copy(data.url)) ? '링크를 복사했어요' : '링크를 복사하지 못했어요');
         break;
@@ -620,7 +753,17 @@
       case 'about': openAbout(); break;
     }
   });
+  document.addEventListener('submit', (e) => {
+    if (e.target.id !== 'liveForm') return;
+    e.preventDefault();
+    const inp = $('#liveInput');
+    const v = inp ? inp.value.trim() : '';
+    if (!v || !S.pending) return;
+    inp.blur();
+    const p = S.pending; S.pending = null; p(v);
+  });
   document.addEventListener('input', (e) => {
+    if (e.target.id === 'liveInput') { $('#liveSend').disabled = !e.target.value.trim(); return; }
     if (e.target.id !== 'custom') return;
     S.custom = e.target.value;
     const c = $('#count'); if (c) c.textContent = S.custom.length;

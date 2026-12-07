@@ -7,6 +7,7 @@
   const COLORS = {
     member: '#7E98CC',
     one: '#7B5CC0',
+    lilac: '#A994D6',
     ink: '#263057',
   };
   const IDS = ['o', 'm0', 'm1', 'm2', 'm3', 'm4'];
@@ -34,7 +35,7 @@
   }
 
   // 무리와 한 사람: 무리는 왼쪽에 모여 있고, 그 사람(o)은 distance만큼 떨어져 있다.
-  function cluster({ size = 4, distance = 0.7, dash = 1, me = false, otherLabel = '', meLabel = '', otherRing = 0, linkAlpha = 0.85, otherColor = null } = {}) {
+  function cluster({ size = 4, distance = 0.7, dash = 1, me = false, otherLabel = '', meLabel = '', otherRing = 0, linkAlpha = 0.85, otherColor = null, otherAlpha = 1 } = {}) {
     const members = size - 1;
     const C = [158, CY];
     const pos = memberPositions(members, C[0], C[1]);
@@ -45,7 +46,7 @@
       if (p[0] > pos[nearest][0] + 0.5 || (Math.abs(p[0] - pos[nearest][0]) < 0.5 && p[1] > pos[nearest][1])) nearest = i;
     });
     const ox = C[0] + lerp(64, 152, distance);
-    nodes.o = { x: ox, y: CY + lerp(6, 18, distance), color: otherColor || COLORS.one, alpha: 1, ring: otherRing, label: otherLabel };
+    nodes.o = { x: ox, y: CY + lerp(6, 18, distance), color: otherColor || COLORS.one, alpha: otherAlpha, ring: otherRing, label: otherLabel };
     if (me) {
       nodes['m' + nearest].ring = 1;
       nodes['m' + nearest].label = meLabel;
@@ -61,7 +62,7 @@
   }
 
   // 모두가 같은 원 위에: 결과 화면
-  function ring({ size = 4, meLabel = '', otherLabel = '' } = {}) {
+  function ring({ size = 4, meLabel = '', otherLabel = '', otherColor = null } = {}) {
     const nodes = {};
     const ids = ['o'].concat(Array.from({ length: size - 1 }, (_, i) => 'm' + i));
     const r = 72;
@@ -70,7 +71,7 @@
       nodes[id] = {
         x: CX + r * Math.cos(a),
         y: CY + r * Math.sin(a),
-        color: id === 'o' ? COLORS.one : COLORS.member,
+        color: id === 'o' ? (otherColor || COLORS.one) : COLORS.member,
         alpha: 1,
         ring: id === 'm0' && meLabel ? 1 : 0,
         label: id === 'm0' ? meLabel : id === 'o' ? otherLabel : '',
