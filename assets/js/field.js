@@ -80,6 +80,41 @@
     return { nodes, links };
   }
 
+
+  // 실천 약속마다 다른 모양 (구성원 m0=나, o=하린)
+  function shape(kind) {
+    const M = COLORS.member, O = COLORS.one;
+    const N = (x, y, color, extra) => Object.assign({ x, y, color, alpha: 1, ring: 0, label: '' }, extra || {});
+    const ME = { ring: 1, label: '나' };
+    const L = (a, b, alpha = 0.9, dash = 0) => ({ a, b, dash, alpha });
+    switch (kind) {
+      case 'look': { // 둘러보기: 한 사람에게서 모두에게 선이 닿는 바퀴
+        const r = 82;
+        return {
+          nodes: { m0: N(CX, CY, M, ME), m1: N(CX, CY - r, M), o: N(CX + r, CY, O), m2: N(CX, CY + r, M), m3: N(CX - r, CY, M) },
+          links: [L('m0', 'm1'), L('m0', 'o'), L('m0', 'm2'), L('m0', 'm3'), L('m1', 'o', 0.45), L('o', 'm2', 0.45), L('m2', 'm3', 0.45), L('m3', 'm1', 0.45)],
+        };
+      }
+      case 'feel': // 먼저 다가가기: 가장자리의 한 사람 곁에 나란히 선 두 원
+        return {
+          nodes: { m1: N(134, 98, M), m2: N(110, 150, M), m3: N(134, 202, M), m0: N(222, 150, M, ME), o: N(264, 150, O) },
+          links: [L('m1', 'm2'), L('m2', 'm3'), L('m1', 'm0', 0.6), L('m3', 'm0', 0.6), L('m0', 'o')],
+        };
+      case 'ask': // 물어보기: 판단 대신 물음이 모여 한 사람을 받쳐 주는 모양
+        return {
+          nodes: { o: N(CX, 98, O), m1: N(122, 140, M), m0: N(156, 202, M, ME), m2: N(244, 202, M), m3: N(278, 140, M) },
+          links: [L('m1', 'm0'), L('m0', 'm2'), L('m2', 'm3'), L('m1', 'o', 0.55), L('m0', 'o', 0.55), L('m2', 'o', 0.55), L('m3', 'o', 0.55)],
+        };
+      case 'offer': // 다시 맞추기: 모두가 같은 선 위에 나란히
+        return {
+          nodes: { m1: N(88, CY, M), m0: N(144, CY, M, ME), o: N(CX, CY, O), m2: N(256, CY, M), m3: N(312, CY, M) },
+          links: [L('m1', 'm0'), L('m0', 'o'), L('o', 'm2'), L('m2', 'm3')],
+        };
+      default:
+        return ring({ size: 5, meLabel: '나' });
+    }
+  }
+
   /* ---------- 엔진 ---------- */
   class Field {
     constructor(svg) {
@@ -203,5 +238,5 @@
     }
   }
 
-  window.TSBUField = { Field, cluster, ring, COLORS, CX, CY };
+  window.TSBUField = { Field, cluster, ring, shape, COLORS, CX, CY };
 })();

@@ -68,6 +68,13 @@ button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .icon-btn svg { width: 18px; height: 18px; }
 
 .stage { width: 100%; height: clamp(170px, 33vh, 290px); display: block; flex: none; transition: height .5s var(--ease); }
+.stage-wrap { flex: none; }
+.stage-note { margin: -6px var(--pad) 8px; text-align: center; font-size: 13.5px; line-height: 1.5; color: var(--violet-ink); font-weight: 500; animation: pop .4s var(--ease); }
+.stage-note:empty { display: none; }
+.app.commitmode .stage-wrap { position: sticky; top: 0; z-index: 3; background: var(--paper); box-shadow: 0 10px 14px -12px rgba(38, 48, 87, .18); }
+.app.commitmode .stage { height: clamp(150px, 25vh, 210px); }
+.app.commitmode:has(textarea:focus) .stage-wrap { position: static; box-shadow: none; }
+.icon-btn.back { margin-right: 0; margin-left: -8px; }
 .f-outer { fill: none; stroke: var(--blue); stroke-width: 1; }
 .f-link { stroke: var(--blue); stroke-width: 1.6; stroke-linecap: round; }
 .f-ring { fill: none; stroke: var(--ink); stroke-width: 1.6; }

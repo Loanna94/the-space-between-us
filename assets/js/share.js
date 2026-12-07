@@ -53,7 +53,34 @@
     ctx.restore();
   }
 
-  async function makeCard({ pledge, capacity, url }) {
+
+  // 실천 약속의 모양(field.js 좌표 400×300)을 카드에 그리기
+  function drawScene(ctx, scene, cx, cy, k) {
+    const X = (x) => cx + (x - 200) * k, Y = (y) => cy + (y - 150) * k;
+    ctx.save();
+    ctx.strokeStyle = C.sage; ctx.globalAlpha = 0.45; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(cx, cy, 134 * k, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineCap = 'round';
+    scene.links.forEach((l) => {
+      const a = scene.nodes[l.a], b = scene.nodes[l.b];
+      if (!a || !b) return;
+      ctx.globalAlpha = l.alpha; ctx.lineWidth = 4; ctx.strokeStyle = C.sage;
+      ctx.setLineDash(l.dash > 0.6 ? [3, 12] : l.dash > 0.1 ? [14, 10] : []);
+      ctx.beginPath(); ctx.moveTo(X(a.x), Y(a.y)); ctx.lineTo(X(b.x), Y(b.y)); ctx.stroke();
+    });
+    ctx.setLineDash([]); ctx.globalAlpha = 1;
+    Object.values(scene.nodes).forEach((n) => {
+      ctx.fillStyle = n.color;
+      ctx.beginPath(); ctx.arc(X(n.x), Y(n.y), 12.5 * k, 0, Math.PI * 2); ctx.fill();
+      if (n.ring) {
+        ctx.strokeStyle = C.forest; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(X(n.x), Y(n.y), 19 * k, 0, Math.PI * 2); ctx.stroke();
+      }
+    });
+    ctx.restore();
+  }
+
+  async function makeCard({ pledge, capacity, url, scene }) {
     const W = 1080, H = 1920;
     try {
       await Promise.all([
@@ -74,7 +101,7 @@
     ctx.font = `700 30px ${SANS}`;
     ctx.fillText('THE SPACE BETWEEN US', W / 2, 330);
 
-    drawRing(ctx, W / 2, 640, 168, 5);
+    if (scene) drawScene(ctx, scene, W / 2, 640, 2.05); else drawRing(ctx, W / 2, 640, 168, 5);
 
     ctx.fillStyle = C.ink2;
     ctx.font = `600 34px ${SANS}`;

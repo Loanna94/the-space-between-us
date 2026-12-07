@@ -1,7 +1,7 @@
 /* THE SPACE BETWEEN US — 체험 흐름 (v1.0 단톡방 반전 구조) */
 (function () {
   const T = window.TSBU_CONTENT;
-  const { Field, cluster, ring, COLORS } = window.TSBUField;
+  const { Field, cluster, ring, shape, COLORS } = window.TSBUField;
   const $ = (s, r = document) => r.querySelector(s);
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const nl = (s) => esc(s).replace(/\n/g, '<br>');
@@ -12,6 +12,8 @@
   const panel = $('#panel');
   const actions = $('#actions');
   const top = $('#top');
+  const stageNote = $('#stageNote');
+  const setNote = (t) => { stageNote.textContent = t || ''; };
   const ONE = T.outsider;
 
   const S = { screen: 'intro', answers: {}, commit: null, custom: '', fast: false, pending: null };
@@ -33,6 +35,7 @@
   const ICON = {
     close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 11v6" stroke-linecap="round"/><circle cx="12" cy="7.6" r=".6" fill="currentColor"/></svg>',
+    back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
     send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
   };
   function renderTop() {
@@ -45,7 +48,8 @@
     const n = T.chapters.length;
     const segs = T.chapters.map((c, i) => `<span class="${i < done && i !== now ? 'done' : ''}${i === now ? 'now' : ''}"></span>`).join('');
     const label = now >= 0 ? `${now + 1}/${n} ${T.chapters[now]}` : `${n}/${n}`;
-    top.innerHTML = `<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${done}" aria-valuetext="${label}">${segs}</div>
+    const back = S.screen === 'result' ? `<button class="icon-btn back" data-act="backToCommit" aria-label="실천 약속 다시 고르기">${ICON.back}</button>` : '';
+    top.innerHTML = `${back}<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${done}" aria-valuetext="${label}">${segs}</div>
       <button class="icon-btn" data-act="pause" aria-label="잠시 멈추기">${ICON.close}</button>`;
   }
 
@@ -78,10 +82,13 @@
         field.set(withOne(0.94, '나'), { duration: 700 });
         break;
       case 'message':
-      case 'commit':
-      case 'result':
         field.set(together(), { duration: 1500, outer: 0.85 });
         field.describe('다섯 개의 원이 같은 원 위에서 서로 이어졌어요.');
+        break;
+      case 'commit':
+      case 'result':
+        field.set(S.commit ? shapeFor() : together(), { duration: 1300, outer: 0.85 });
+        if (S.commit) { setNote(pledge().note); field.describe(pledge().note); }
         break;
     }
   }
@@ -195,6 +202,7 @@
           <p class="closing">${esc(T.closing)}</p>
           <section class="author"><h3>${esc(T.author.title)}</h3>${authorLines}<p class="by">${esc(T.meta.author)}</p></section>
           <div class="foot">
+            <button class="link-btn" data-act="backToCommit">약속 다시 고르기</button>
             <button class="link-btn" data-act="about">이 캠페인에 대해</button>
             <button class="link-btn" data-act="restart">처음부터 다시</button>
           </div>`,
@@ -209,10 +217,11 @@
     return true;
   }
   function pledge() {
-    if (S.commit === 'custom') return { text: S.custom.trim(), cap: '관계적 포용 역량', capLine: '관계적 포용 역량' };
+    if (S.commit === 'custom') return { text: S.custom.trim(), cap: '관계적 포용 역량', capLine: '관계적 포용 역량', note: T.customShapeNote };
     const c = T.commitments.find((x) => x.id === S.commit) || T.commitments[0];
-    return { text: c.text, cap: `${c.capacityKo} (${c.capacity})`, capLine: `${c.capacityKo} · ${c.capacity}` };
+    return { text: c.text, cap: `${c.capacityKo} (${c.capacity})`, capLine: `${c.capacityKo} · ${c.capacity}`, note: c.shapeNote };
   }
+  const shapeFor = () => shape(S.commit === 'custom' ? 'ring' : S.commit);
 
   /* ---------- 대화방 ---------- */
   let RUN = 0;
@@ -421,10 +430,12 @@
     S.screen = screen;
     S.fast = false;
     const isChat = !!CHAT[screen];
+    setNote('');
     renderTop();
     stageFor(screen);
     const apply = () => {
       app.classList.toggle('chatmode', isChat);
+      app.classList.toggle('commitmode', screen === 'commit');
       panel.classList.remove('out');
       window.scrollTo(0, 0);
       if (isChat) {
@@ -518,7 +529,7 @@
     const url = location.host || 'the-space-between-us.vercel.app';
     const s = sheet(`<h2>나의 실천 카드</h2><p class="small">만드는 중이에요…</p>`);
     let card;
-    try { card = await window.TSBUShare.makeCard({ pledge: p.text, capacity: p.capLine, url }); }
+    try { card = await window.TSBUShare.makeCard({ pledge: p.text, capacity: p.capLine, url, scene: shapeFor() }); }
     catch (e) {
       s.scrim.querySelector('.sheet').innerHTML = `<h2>카드를 만들지 못했어요.</h2><p>다른 브라우저에서 다시 시도하거나, 약속 복사하기를 이용해 주세요.</p><div class="btns"><button class="btn btn-ghost" data-close>닫기</button></div>`;
       return;
@@ -583,9 +594,13 @@
       case 'commit':
         S.commit = b.dataset.v;
         refresh();
+        field.set(shapeFor(), { duration: 1100, outer: 0.85 });
+        setNote(pledge().note);
+        field.describe(pledge().note);
         if (S.commit === 'custom') { const ta = $('#custom'); if (ta) { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); } }
         break;
       case 'toResult': track('/complete'); go('result'); break;
+      case 'backToCommit': go('commit'); break;
       case 'card': openCard(); break;
       case 'copy': {
         const p = pledge();
