@@ -2,8 +2,20 @@
 // Vercel Marketplace의 Upstash for Redis를 연결하면 접속 정보가 환경 변수로 들어옵니다.
 const crypto = require('crypto');
 
-const URL_ = process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL;
-const TOKEN = process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN;
+// 연결할 때 접두어(예: STORAGE_)를 붙였어도 찾을 수 있게, 이름 끝을 기준으로 찾아요.
+function pickEnv() {
+  const env = process.env;
+  for (const [u, t] of [['KV_REST_API_URL', 'KV_REST_API_TOKEN'], ['UPSTASH_REDIS_REST_URL', 'UPSTASH_REDIS_REST_TOKEN']]) {
+    const key = Object.keys(env).find((k) => (k === u || k.endsWith('_' + u)) && env[k]);
+    if (key) {
+      const prefix = key.slice(0, key.length - u.length);
+      const token = env[prefix + t];
+      if (token) return [env[key], token];
+    }
+  }
+  return [null, null];
+}
+const [URL_, TOKEN] = pickEnv();
 const TYPES = ['look', 'feel', 'ask', 'offer', 'custom'];
 const KEEP = 600;
 

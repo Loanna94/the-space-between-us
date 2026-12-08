@@ -4,7 +4,20 @@
   const SERIF = '"Hahmlet Variable", "Noto Serif KR", serif';
   const SANS = '"Pretendard Variable", Pretendard, "Apple SD Gothic Neo", sans-serif';
 
+  // 줄 수는 그대로 두고 줄 길이를 고르게 맞춰, 마지막 줄에 한 단어만 남지 않게 해요.
   function wrap(ctx, text, maxW) {
+    const base = wrapRaw(ctx, text, maxW);
+    if (base.length < 2) return base;
+    let w = maxW, best = base;
+    while (w > maxW * 0.5) {
+      w -= maxW * 0.03;
+      const t = wrapRaw(ctx, text, w);
+      if (t.length !== base.length) break;
+      best = t;
+    }
+    return best;
+  }
+  function wrapRaw(ctx, text, maxW) {
     const out = [];
     text.split('\n').forEach((para) => {
       const words = para.split(' ');

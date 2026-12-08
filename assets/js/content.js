@@ -238,10 +238,10 @@ window.TSBU_CONTENT = {
 
   commitTitle: '소외되지 않는\n공동체를 위해',
   commitments: [
-    { id: 'look', text: '대화에서 묻힌 말이 없는지 살피기', capacity: 'Connected', capacityKo: '정보와 기회를 나누는 힘', shapeNote: '둘러보는 한 사람에게서, 모두에게 선이 닿아요.' },
-    { id: 'feel', text: '괜찮아 보이는 사람에게도 먼저 안부 묻기', capacity: 'Compassionate', capacityKo: '마음을 알아차리는 힘', shapeNote: '먼저 다가간 자리에, 두 원이 나란히 섰어요.' },
-    { id: 'ask', text: '판단하기 전에 한 번 더 물어보기', capacity: 'Supportive', capacityKo: '판단에 앞서 듣는 힘', shapeNote: '판단 대신 물음이 모여, 한 사람을 받쳐 줘요.' },
-    { id: 'offer', text: '모두가 선택할 수 있는 날로 조율하기', capacity: 'Empowering', capacityKo: '선택을 존중하는 힘', shapeNote: '모두가 선택할 수 있는 날, 다섯 원이 같은 선 위에 나란히 서요.' },
+    { id: 'look', text: '대화 속에 흘려보낸 말은 없는지 살피기', capacity: 'Connected', capacityKo: '정보와 기회를 나누는 힘', shapeNote: '둘러보는 한 사람에게서, 모두에게 선이 닿아요.' },
+    { id: 'feel', text: '괜찮아 보여도 먼저 안부 묻기', capacity: 'Compassionate', capacityKo: '마음을 알아차리는 힘', shapeNote: '먼저 다가간 자리에, 두 원이 나란히 섰어요.' },
+    { id: 'ask', text: '짐작하기 전에 직접 물어보기', capacity: 'Supportive', capacityKo: '짐작에 앞서 듣는 힘', shapeNote: '짐작 대신 물음이 모여, 한 사람을 받쳐 줘요.' },
+    { id: 'offer', text: '모두가 함께할 수 있는 방법 찾기', capacity: 'Empowering', capacityKo: '선택을 존중하는 힘', shapeNote: '모두가 함께할 수 있을 때, 다섯 원이 같은 선 위에 나란히 서요.' },
   ],
   customShapeNote: '당신의 약속으로, 원이 다시 하나로 이어져요.',
 

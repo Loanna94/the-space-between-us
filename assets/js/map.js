@@ -2,10 +2,10 @@
    저장되는 것: 약속의 종류와 시각뿐 (이름, 직접 쓴 문장, 고른 답장은 저장하지 않음) */
 (function () {
   const TYPES = [
-    { id: 'look', short: '묻힌 말 살피기', color: '#5F95D6' },
+    { id: 'look', short: '흘려보낸 말 살피기', color: '#5F95D6' },
     { id: 'feel', short: '먼저 안부 묻기', color: '#7B5CC0' },
-    { id: 'ask', short: '한 번 더 물어보기', color: '#4E9EA0' },
-    { id: 'offer', short: '함께 날짜 조율하기', color: '#D9895E' },
+    { id: 'ask', short: '직접 물어보기', color: '#4E9EA0' },
+    { id: 'offer', short: '함께할 방법 찾기', color: '#D9895E' },
     { id: 'custom', short: '직접 쓴 약속', color: '#9AA0BF' },
   ];
   const TYPE = Object.fromEntries(TYPES.map((t) => [t.id, t]));
