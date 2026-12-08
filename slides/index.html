@@ -93,6 +93,21 @@
     .stats span { font-size: 21px; color: var(--ink-2); }
     .stats-note { font-size: 19px; color: var(--ink-2); margin-top: 12px; }
 
+
+    /* 4-2 배포 증거 */
+    #s4b { padding-top: 92px; }
+    .ev { display: grid; grid-template-columns: 640px 1fr; gap: 72px; margin-top: 36px; }
+    .ev-stories { display: flex; gap: 28px; }
+    .ev-stories figure { margin: 0; width: 306px; }
+    .ev-shot { width: 306px; height: 543px; border-radius: 28px; overflow: hidden; border: 1.5px solid rgba(38, 48, 87, .2); box-shadow: 0 20px 50px rgba(38, 48, 87, .16); }
+    .ev-shot img { width: 100%; display: block; }
+    .ev-stories figcaption { font-size: 22px; color: var(--ink); margin-top: 16px; }
+    .ev-dash { border-radius: 18px; overflow: hidden; border: 1.5px solid rgba(38, 48, 87, .18); box-shadow: 0 20px 50px rgba(38, 48, 87, .12); background: #fff; }
+    .ev-dash img { width: 100%; display: block; }
+    .ev-dashes { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 34px; }
+    .ev-dashes figure { margin: 0; }
+    .ev-dashes figcaption { font-size: 21px; color: var(--ink-2); margin-top: 12px; }
+
     /* 5 맺음 */
     #s5 { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
     #s5 .msg { font-family: var(--serif); font-size: 48px; line-height: 1.7; color: var(--forest); font-weight: 500; margin-top: 40px; }
@@ -192,7 +207,7 @@
   <section class="slide" id="s4">
     <div>
       <p class="h-chapter">3 <span class="t">Social Action</span></p>
-      <h2 class="h2">반전이 있는<br>3분 단톡방 이야기</h2>
+      <h2 class="h2">반전이 있는<br>4분 단톡방 이야기</h2>
       <div class="phones">
         <div class="phone"><div class="frame"><img src="/assets/img/slides/chat1.jpg" alt="대화방 화면"></div><p><b>무리 안쪽에서</b>답장을 고르는 동안 하린의 원이 조용히 멀어진다</p></div>
         <div class="phone"><div class="frame"><img src="/assets/img/slides/chat2.jpg" alt="하린의 화면"></div><p><b>반전, 하린의 화면</b>내가 고른 답장에 따라 하린의 밤이 달라진다</p></div>
@@ -204,13 +219,31 @@
       <p class="url" id="url"></p>
       <h3>배포</h3>
       <p class="body">개인 인스타그램 스토리와 카카오톡으로 관계망에 공유. 체험을 마친 사람은 실천 카드와 안부 한 줄로 또 다른 사람에게 닿는다.</p>
-      <h3>반응</h3>
-      <div class="stats">
-        <div><b data-stat="visitors">—</b><span>방문</span></div>
-        <div><b data-stat="reveal">—</b><span>반전까지</span></div>
-        <div><b data-stat="completed">—</b><span>체험 완료</span></div>
+    </div>
+  </section>
+
+
+  <!-- 4-2. 배포와 반응 -->
+  <section class="slide" id="s4b">
+    <p class="h-chapter">4 <span class="t">Delivery</span></p>
+    <h2 class="h2" style="font-size:54px">개인 인스타그램 스토리로<br>관계망에 배포했다</h2>
+    <div class="ev">
+      <div class="ev-stories">
+        <figure><div class="ev-shot"><img src="/assets/img/slides/evidence-story1.jpg" alt="인스타그램 스토리 1, 질문 장면"></div><figcaption>스토리 1 · 질문으로 말 걸기</figcaption></figure>
+        <figure><div class="ev-shot"><img src="/assets/img/slides/evidence-story2.jpg" alt="인스타그램 스토리 2, 초대 장면과 링크 스티커"></div><figcaption>스토리 2 · 초대와 링크 스티커</figcaption></figure>
       </div>
-      <p class="stats-note" id="stats-note">Vercel Analytics, 12월 9일 집계 예정</p>
+      <div class="ev-right">
+        <div class="ev-dashes">
+          <figure><div class="ev-dash"><img src="/assets/img/slides/evidence-deploy.jpg" alt="Vercel 배포 정보, 공개 주소와 Ready 상태"></div><figcaption>공개 주소 배포 완료 (Ready)</figcaption></figure>
+          <figure><div class="ev-dash"><img src="/assets/img/slides/evidence-analytics.jpg" alt="Vercel Analytics, 방문자 6명"></div><figcaption>Web Analytics 방문 집계</figcaption></figure>
+        </div>
+        <div class="stats">
+          <div><b data-stat="visitors">—</b><span>방문자</span></div>
+          <div><b data-stat="reveal">—</b><span>반전까지</span></div>
+          <div><b data-stat="completed">—</b><span>체험 완료</span></div>
+        </div>
+        <p class="stats-note" id="stats-note"></p>
+      </div>
     </div>
   </section>
 
@@ -268,7 +301,7 @@
 <script src="/assets/js/qrcode.js"></script>
 <script>
   /* 발표 당일 숫자만 바꾸면 됩니다 (null이면 — 로 표시) */
-  const RESULTS = { visitors: null, reveal: null, completed: null, note: 'Vercel Analytics, 12월 9일 집계 예정' };
+  const RESULTS = { visitors: 6, reveal: null, completed: null, note: 'Vercel Web Analytics 기준, 12월 8일 23:44 (방문자 1주 누적). 9일 오전에 갱신' };
   const SITE_URL = 'https://the-space-between-us-lilac.vercel.app';
 
   const siteUrl = /^(localhost|127\.|0\.0\.0\.0)/.test(location.hostname) ? SITE_URL : location.origin;
