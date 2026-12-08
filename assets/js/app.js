@@ -98,8 +98,23 @@
         field.set(withOne(S.dist, '나'), { duration: 700 });
         break;
       case 'message':
-        field.set(together(), { duration: 1500, outer: 0.85 });
-        field.describe('다섯 개의 원이 같은 원 위에서 서로 이어졌어요.');
+        if (!S.linked) {
+          const d = Math.max(S.dist, 0.66);
+          field.set(cluster({ size: 5, distance: d, dash: 1, me: true, meLabel: '나', otherLabel: ONE, otherRing: 1, linkAlpha: 0.6 }), { duration: 1200, theta: 0 });
+          field.enableDrag('o', {
+            onDrop: ({ dist }) => {
+              if (dist < 64) linkHarin();
+              else {
+                field.set(cluster({ size: 5, distance: d, dash: 1, me: true, meLabel: '나', otherLabel: ONE, otherRing: 1, linkAlpha: 0.6 }), { duration: 650, theta: 0 });
+                const h = $('#dragHint'); if (h) h.textContent = '조금 더 가까이, 다른 원 바로 옆에 놓아 주세요.';
+              }
+            },
+          });
+          field.describe('하린의 원이 무리에서 떨어져 있어요. 끌어서 무리 가까이 놓을 수 있어요.');
+        } else {
+          field.set(together(), { duration: 1500, outer: 0.85, theta: 0 });
+          field.describe('다섯 개의 원이 같은 원 위에서 서로 이어졌어요.');
+        }
         break;
       case 'commit':
       case 'result':
@@ -141,7 +156,7 @@
           <ul class="notes">
             <li>친구들의 단톡방에서 시작하는 3분 정도의 이야기예요.</li>
             <li>언제든 멈출 수 있어요. 개인적인 경험을 적거나 공개할 필요는 없어요.</li>
-            <li>고른 답장과 쓴 문장은 저장하거나 보내지 않아요.</li>
+            <li>고른 답장과 쓴 문장은 저장하지 않아요. 실천 약속은 원할 때만 익명으로 '소속감 지도'에 더해져요.</li>
           </ul></div>`,
         actions: `<button class="btn btn-primary" data-act="toFilm">이야기 시작하기</button>`,
       };
@@ -200,6 +215,14 @@
       };
     },
     message() {
+      if (!S.linked) {
+        return {
+          html: `<p class="chapter">마지막으로</p>
+            <h2 class="title">하린의 원을 끌어와\n무리와 이어 주세요.</h2>
+            <p class="small" id="dragHint">그림 속 하린의 원을 끌어 다른 원들 가까이 놓아 보세요.</p>`,
+          actions: `<button class="btn btn-ghost" data-act="linkNow">끌지 않고 이어 주기</button>`,
+        };
+      }
       const M = T.message;
       const lines = M.lines.map((l, i) => `<p class="line${i === 1 ? ' mid' : ''}" style="animation-delay:${i * 1.0}s">${nl(l)}</p>`).join('');
       const later = `style="opacity:0;animation:line-in 1s var(--ease) ${M.lines.length * 1.0 + 0.2}s forwards"`;
@@ -249,6 +272,15 @@
             </div>
             <button class="btn btn-ghost" data-act="hello">떠오르는 사람에게 안부 보내기</button>
           </div>
+          <section class="mapbox" aria-labelledby="mapTitle">
+            <h3 id="mapTitle">소속감 지도</h3>
+            <p class="small">체험을 마친 사람들이 고른 실천 약속이 모여 서로 이어지는 지도예요. 원을 끌어 볼 수도 있어요.</p>
+            <canvas id="mapCanvas" role="img" aria-label="사람들이 고른 실천 약속이 종류별로 모여 이어진 지도"></canvas>
+            <div id="mapLegend"></div>
+            <button class="btn btn-primary" id="addMap" data-act="addMap">내 약속을 지도에 더하기</button>
+            <p class="map-done" id="mapDone" hidden>내 약속도 지도에 있어요. 테두리를 두른 원이 내 약속이에요.</p>
+            <p class="small map-privacy">약속의 종류와 시각만 익명으로 저장돼요. 이름과 직접 쓴 문장은 저장되지 않아요.</p>
+          </section>
           <p class="closing">${esc(T.closing)}</p>
           <section class="author"><h3>${esc(T.author.title)}</h3>${authorLines}<p class="by">${esc(T.meta.author)}</p></section>
           <div class="foot">
@@ -574,6 +606,85 @@
     endComposer('', '계속', 'toMessage');
   }
 
+
+  /* ---------- 밤으로 넘어가는 원형 전환: 하린의 원에서 퍼진다 ---------- */
+  function wipe(toNight) {
+    const body = document.body;
+    if (reduceMotion) { body.classList.toggle('night', toNight); return; }
+    const o = field.nodes && field.nodes.o;
+    const r = o && o.g ? o.g.getBoundingClientRect() : { width: 0 };
+    const x = r.width ? r.left + r.width / 2 : innerWidth / 2;
+    const y = r.height ? r.top + r.height / 2 : innerHeight / 3;
+    const R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 20;
+    const ov = document.createElement('div');
+    ov.className = 'wipe';
+    ov.style.background = toNight ? '#141832' : '#F4F3F9';
+    ov.style.clipPath = `circle(0px at ${x}px ${y}px)`;
+    body.appendChild(ov);
+    requestAnimationFrame(() => requestAnimationFrame(() => { ov.style.clipPath = `circle(${R}px at ${x}px ${y}px)`; }));
+    setTimeout(() => {
+      body.classList.add('wiping');
+      body.classList.toggle('night', toNight);
+      requestAnimationFrame(() => {
+        ov.style.opacity = '0';
+        setTimeout(() => { ov.remove(); body.classList.remove('wiping'); }, 420);
+      });
+    }, 1150);
+  }
+
+  /* ---------- 하린의 원을 무리와 잇기 ---------- */
+  function linkHarin() {
+    if (S.linked) return;
+    S.linked = true;
+    field.disableDrag();
+    field.set(together(), { duration: 1300, outer: 0.85, theta: 0 });
+    setTimeout(() => field.pokeAll(1), 1250);
+    setTimeout(() => { if (S.screen === 'message') go('message'); }, 1500);
+  }
+
+  /* ---------- 소속감 지도 ---------- */
+  const MAPKEY = 'tsbu-map-added';
+  const readAdded = () => { try { return JSON.parse(localStorage.getItem(MAPKEY) || 'null'); } catch (e) { return null; } };
+  const writeAdded = (v) => { try { localStorage.setItem(MAPKEY, JSON.stringify(v)); } catch (e) { /* 무시 */ } };
+  let graph = null;
+  async function initMap() {
+    const cv = $('#mapCanvas'); if (!cv || !window.TSBUMap) return;
+    graph = new window.TSBUMap.Graph(cv, { bg: '#F9F8FC' });
+    const added = readAdded();
+    const btn = $('#addMap');
+    if (added) markAdded();
+    const data = await window.TSBUMap.load();
+    S.mapOnline = !!data;
+    if (data) {
+      graph.setData(data, added && added.ts);
+      window.TSBUMap.legend($('#mapLegend'), data);
+    } else {
+      // 지도를 불러올 수 없으면(저장소 미연결·네트워크 문제) 깨진 화면 대신 구역을 감춰요.
+      const box = cv.closest('.mapbox'); if (box) box.hidden = true;
+    }
+  }
+  function markAdded() {
+    const btn = $('#addMap'); const done = $('#mapDone');
+    if (btn) btn.hidden = true;
+    if (done) done.hidden = false;
+  }
+  async function addToMap() {
+    const btn = $('#addMap'); if (!btn || btn.disabled) return;
+    const type = S.commit === 'custom' ? 'custom' : S.commit;
+    btn.disabled = true; btn.textContent = '더하는 중이에요…';
+    const res = await window.TSBUMap.add(type);
+    if (res && res.ok) {
+      writeAdded(res.mine);
+      if (graph) graph.setData(res, res.mine.ts);
+      window.TSBUMap.legend($('#mapLegend'), res);
+      markAdded();
+      toast('내 약속이 지도에 더해졌어요');
+    } else {
+      btn.disabled = false; btn.textContent = '내 약속을 지도에 더하기';
+      toast(res && res.error === 429 ? '잠시 뒤에 다시 눌러 주세요' : '지금은 지도에 더하지 못했어요');
+    }
+  }
+
   /* ---------- 화면 전환 ---------- */
   let swapTimer = null;
   function go(screen, { fade = true } = {}) {
@@ -583,7 +694,9 @@
     S.screen = screen;
     S.fast = false; S.hold = false;
     const isChat = !!CHAT[screen];
-    document.body.classList.toggle('night', screen === 'reveal' || screen === 'chat2');
+    field.disableDrag();
+    const night = screen === 'reveal' || screen === 'chat2';
+    if (night !== document.body.classList.contains('night')) wipe(night);
     setNote('');
     renderTop();
     stageFor(screen);
@@ -602,6 +715,7 @@
       panel.innerHTML = view.html;
       actions.innerHTML = view.actions;
       if (screen === 'film') startFilmTimer();
+      if (screen === 'result') initMap();
       if (fade) {
         const h = panel.querySelector('h1, h2, .chapter, .stat, .film-when');
         if (h && document.activeElement && document.activeElement !== document.body) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
@@ -654,7 +768,8 @@
       <h3>지키는 원칙</h3>
       <ul>
         <li>정답을 맞히거나 공감 능력을 진단하는 체험이 아니에요.</li>
-        <li>고른 답장과 직접 쓴 문장은 저장하거나 보내지 않아요. 페이지 방문 수만 익명으로 집계해요.</li>
+        <li>고른 답장과 직접 쓴 문장은 저장하거나 보내지 않아요. 페이지 방문 수는 익명으로 집계해요.</li>
+        <li>'소속감 지도'에 더하기를 누른 경우에만 약속의 종류와 시각이 익명으로 저장돼요.</li>
         <li>모든 소외 경험을 트라우마로 보지 않아요. 다만 소외가 쌓이면 마음을 표현하고 도움을 청하기 어려워질 수 있다는 점에 주목했어요.</li>
         <li>등장인물과 대화는 실제 경험에서 출발해 누구도 특정되지 않도록 각색한 가상의 이야기예요.</li>
       </ul>
@@ -722,7 +837,7 @@
     }
   }
   function restart() {
-    Object.assign(S, { answers: {}, dist: 0.3, commit: null, custom: '', filmIdx: 0 });
+    Object.assign(S, { answers: {}, dist: 0.3, commit: null, custom: '', filmIdx: 0, linked: false });
     go('intro');
   }
 
@@ -757,7 +872,7 @@
       case 'toChat2': go('chat2'); break;
       case 'toMirror': go('mirror'); break;
       case 'toChat3': go('chat3'); break;
-      case 'toMessage': go('message'); break;
+      case 'toMessage': S.linked = false; go('message'); break;
       case 'toCommit': go('commit'); break;
       case 'commit':
         S.commit = b.dataset.v;
@@ -769,6 +884,8 @@
         break;
       case 'toResult': track('/complete'); go('result'); break;
       case 'backToCommit': go('commit'); break;
+      case 'linkNow': linkHarin(); break;
+      case 'addMap': addToMap(); break;
       case 'card': openCard(); break;
       case 'copy': {
         const p = pledge();

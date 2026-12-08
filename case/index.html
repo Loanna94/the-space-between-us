@@ -91,6 +91,16 @@
     .stats span { font-size: 13.5px; color: var(--ink-2); }
     .note { font-size: 13.5px; color: var(--ink-2); margin-top: 10px; }
 
+    .mapwrap canvas { display: block; width: 100%; height: 340px; margin: 22px 0 16px; border-radius: 22px; background: #fff; border: 1px solid var(--line); touch-action: none; cursor: grab; }
+    .map-total { font-size: 15px; margin: 0 0 10px; }
+    .map-total b { font-size: 18px; }
+    .map-legend { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; max-width: 460px; }
+    .map-legend li { display: grid; grid-template-columns: 12px 1fr 32px; gap: 8px; align-items: center; font-size: 14.5px; position: relative; padding-bottom: 7px; }
+    .map-legend i { width: 10px; height: 10px; border-radius: 50%; }
+    .map-legend b { text-align: right; font-variant-numeric: tabular-nums; }
+    .map-legend em { position: absolute; left: 20px; right: 0; bottom: 0; height: 3px; border-radius: 2px; background: var(--line); overflow: hidden; }
+    .map-legend em::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: var(--w); background: var(--ink); opacity: .55; }
+    @media (min-width: 900px) { .mapwrap canvas { height: 440px; } }
     .learn { list-style: none; padding: 0; margin: 0; display: grid; gap: 22px; }
     .learn b { display: block; font-family: var(--serif); font-weight: 500; font-size: 21px; line-height: 1.45; margin-bottom: 4px; }
     .draft { display: inline-block; font-size: 12px; font-weight: 700; color: var(--violet-ink); border: 1px dashed rgba(123, 92, 192, .6); padding: 2px 10px; border-radius: 999px; margin-bottom: 18px; }
@@ -172,10 +182,11 @@
     <div class="grid-head">
       <h2>설계 결정</h2>
       <ul class="decisions">
-        <li><div class="vis dark" data-vis="night"></div><div><h3>안쪽에서 시작한다</h3><p>참여자는 먼저 즐거운 단톡방의 한 사람이 돼요. 반전은 같은 대화를 마감 때문에 혼자 깨어 있던 하린의 밤 화면으로 다시 보여 주는 순간에 일어나요. 화면이 어두워지는 것만으로 시점이 넘어가요.</p></div></li>
+        <li><div class="vis dark" data-vis="night"></div><div><h3>안쪽에서 시작한다</h3><p>참여자는 먼저 즐거운 단톡방의 한 사람이 돼요. 반전은 같은 대화를 마감 때문에 혼자 깨어 있던 하린의 밤 화면으로 다시 보여 주는 순간에 일어나요. 하린의 원에서부터 밤이 번지듯 화면이 바뀌며 시점이 넘어가요.</p></div></li>
         <li><div class="vis" data-vis="drift"></div><div><h3>원과 거리라는 시각 언어</h3><p>구성원은 원, 공동체는 큰 원, 관계는 선이에요. 하린의 말이 묻힐 때마다 하린의 원은 조금씩 멀어지고 선은 점선이 돼요. 단체 사진 속 하린의 자리는 점선 원으로 비어 있어요.</p></div></li>
         <li><div class="vis" data-vis="choice"></div><div><h3>정답 대신, 선택과 그 결과</h3><p>하린에게 답할 수 있는 선택지는 늘 열려 있어요. 고른 답장에 따라 하린의 속마음, 원의 거리, "답장을 받은 건 N개"라는 결과가 달라져요. 퀴즈가 아니라 내 모습을 비추는 거울이 되도록 했어요.</p></div></li>
         <li><div class="vis" data-vis="ring"></div><div><h3>다시, 그 순간</h3><p>놓친 순간으로 돌아가 하린에게 보낼 말을 직접 써요. 알아차림을 이해에서 끝내지 않고 행동으로 연습하는 단계예요.</p></div></li>
+        <li><div class="vis" data-vis="link"></div><div><h3>마지막엔 손으로 잇는다</h3><p>메시지 직전, 참여자가 하린의 원을 직접 끌어 무리 곁에 놓아요. 원을 놓는 순간 다섯 원이 한 원 위에서 이어져요. 소속감은 누군가 먼저 다가가 이어 주는 일이라는 걸 손끝에 남기고 싶었어요.</p></div></li>
         <li><div class="vis" data-vis="shapes"></div><div><h3>약속마다 다른 모양</h3><p>네 가지 실천 약속은 회복탄력적인 공동체의 특성(Compassionate, Supportive, Connected, Empowering)과 이어져요. 약속을 고르면 원의 모양이 그 의미대로 바뀌고, 스토리에 올릴 수 있는 실천 카드가 돼요.</p></div></li>
       </ul>
     </div>
@@ -211,6 +222,18 @@
           <figure><div class="shot"><img src="/assets/img/case/evidence-story1.jpg" alt="인스타그램 스토리 1"></div><figcaption>스토리 1, 질문</figcaption></figure>
           <figure><div class="shot"><img src="/assets/img/case/evidence-story2.jpg" alt="인스타그램 스토리 2와 링크 스티커"></div><figcaption>스토리 2, 초대와 링크</figcaption></figure>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="grid-head">
+      <h2>소속감 지도</h2>
+      <div class="mapwrap">
+        <p>체험을 마친 사람은 원할 때만 자신의 실천 약속을 익명으로 지도에 더할 수 있어요. 같은 약속을 고른 사람끼리 모이고, 더해진 순서대로 앞사람의 약속과 이어져요. 한 사람의 작은 약속이 다음 사람에게 번져 가는 모습을 보여 주고 싶었어요.</p>
+        <canvas id="mapCanvas" aria-label="실천 약속이 서로 이어진 지도"></canvas>
+        <div id="mapLegend"></div>
+        <p class="note">약속의 종류와 시각만 저장해요. 이름과 직접 쓴 문장은 저장하지 않아요. 원을 끌어 볼 수 있어요.</p>
       </div>
     </div>
   </section>
@@ -256,6 +279,7 @@
 </div>
 
 <script src="/assets/js/field.js"></script>
+<script src="/assets/js/map.js"></script>
 <script>
   /* 반응 숫자: 갱신할 때 여기만 고치면 됩니다 (null이면 — 표시) */
   const RESULTS = { visitors: null, reveal: null, completed: null, note: 'Vercel Web Analytics 기준, 집계 후 갱신 예정' };
@@ -279,9 +303,26 @@
     drift: () => staticSVG(F.cluster({ size: 5, distance: 0.75, dash: 1, otherColor: C.lilac })),
     choice: () => staticSVG(F.cluster({ size: 5, distance: 0.38, dash: 0.3, me: true })),
     ring: () => staticSVG(F.ring({ size: 5, meLabel: '' })),
+    link: () => {
+      const sc = F.cluster({ size: 5, distance: 0.85, dash: 1, otherColor: C.one, linkAlpha: 0.6 });
+      const o = sc.nodes.o; const m = sc.nodes[sc.nearest];
+      const mx = (o.x + m.x) / 2, my = Math.min(o.y, m.y) - 46;
+      const arrow = `<path d="M${o.x - 6} ${o.y - 22} Q${mx} ${my} ${m.x + 26} ${m.y - 18}" fill="none" stroke="${C.one}" stroke-width="2.2" stroke-dasharray="2 7" stroke-linecap="round"/><path d="M${m.x + 33} ${m.y - 27} L${m.x + 24} ${m.y - 17} L${m.x + 37} ${m.y - 14}" fill="none" stroke="${C.one}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+      return staticSVG(sc).replace('</svg>', arrow + '</svg>');
+    },
     shapes: () => `<div class="shapes">${['look', 'feel', 'ask', 'offer'].map((k) => staticSVG(F.shape(k))).join('')}</div>`,
   };
   document.querySelectorAll('[data-vis]').forEach((el) => { el.innerHTML = VIS[el.dataset.vis](); });
+
+  // 소속감 지도(읽기 전용)
+  (async () => {
+    const cv = document.getElementById('mapCanvas');
+    if (!cv || !window.TSBUMap) return;
+    const graph = new window.TSBUMap.Graph(cv, { bg: '#FFFFFF' });
+    const data = await window.TSBUMap.load();
+    if (data) { graph.setData(data); window.TSBUMap.legend(document.getElementById('mapLegend'), data); }
+    else { const sec = cv.closest('section'); if (sec) sec.hidden = true; }
+  })();
 
   // 첫 화면: 모였다가, 한 원이 멀어지고, 다시 돌아오는 한 번의 반복
   const field = new F.Field(document.getElementById('heroField'));
