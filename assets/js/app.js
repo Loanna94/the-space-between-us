@@ -254,6 +254,7 @@
           <div class="foot">
             <button class="link-btn" data-act="backToCommit">약속 다시 고르기</button>
             <button class="link-btn" data-act="about">이 캠페인에 대해</button>
+            <a class="link-btn" href="/case">만든 과정 보기</a>
             <button class="link-btn" data-act="restart">처음부터 다시</button>
           </div>`,
         actions: '',
@@ -658,7 +659,7 @@
         <li>등장인물과 대화는 실제 경험에서 출발해 누구도 특정되지 않도록 각색한 가상의 이야기예요.</li>
       </ul>
       <p class="small" style="margin-top:18px">${esc(T.meta.credit)}<br>${esc(T.meta.author)}, 2026</p>
-      <div class="btns"><button class="btn btn-ghost" data-close>닫기</button></div>`);
+      <div class="btns"><a class="btn btn-primary" href="/case">만든 과정 자세히 보기</a><button class="btn btn-ghost" data-close>닫기</button></div>`);
   }
   function openHello() {
     let pick = 0;
