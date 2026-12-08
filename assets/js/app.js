@@ -355,7 +355,7 @@
     const C3 = T.chat3;
     const c = composer();
     c.innerHTML = `<p class="replies-label">${esc(C3.suggestLabel)}</p>
-      <div class="replies chips">${m.suggest.map((t) => `<button class="reply" data-act="suggest" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+      <div class="replies chips">${m.suggest.map((t) => `<button class="reply" data-act="suggest" data-v="${esc(t)}" aria-pressed="false">${esc(t)}</button>`).join('')}</div>
       <form class="inputbar live" id="liveForm"><label class="sr-only" for="liveInput">하린에게 보낼 말</label>
         <input id="liveInput" type="text" maxlength="60" placeholder="${esc(C3.placeholder)}" enterkeyhint="send" autocomplete="off">
         <button class="send" type="submit" id="liveSend" aria-label="보내기" disabled>${ICON.send}</button></form>`;
@@ -745,9 +745,11 @@
       case 'toChat1': S.answers = {}; S.dist = 0.3; go('chat1'); break;
       case 'reply': if (S.pending) { const p = S.pending; S.pending = null; p(b.dataset.i); } break;
       case 'suggest': {
+        // 추천 문장은 입력칸에 채우기만 하고 키보드는 띄우지 않는다
         const inp = $('#liveInput'); if (!inp) break;
+        if (document.activeElement === inp) inp.blur();
         inp.value = b.dataset.v; $('#liveSend').disabled = false;
-        inp.focus({ preventScroll: true });
+        composer().querySelectorAll('[data-act="suggest"]').forEach((x) => x.setAttribute('aria-pressed', x === b));
         break;
       }
       case 'jump': S.hold = false; scrollChat(true); $('#jump').hidden = true; break;
