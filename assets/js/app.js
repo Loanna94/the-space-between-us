@@ -110,13 +110,21 @@
   }
 
   /* ---------- 사진 ---------- */
-  const person = (x, c) => `<g transform="translate(${x} 0)"><circle cx="0" cy="66" r="9" fill="${c}"/><path d="M-11 104c0-16 5-26 11-26s11 10 11 26z" fill="${c}"/></g>`;
+  /* 원의 언어로 그린 장면: 사람은 원, 비어 있는 자리는 점선 원 */
+  const SKY = '<defs><linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9D3F0"/><stop offset="1" stop-color="#F3DCCF"/></linearGradient></defs><rect width="190" height="142" fill="url(#skyG)"/>';
+  const pc = (name) => T.people[name].color;
   const PHOTO = {
-    sunrise: '<svg viewBox="0 0 190 142" role="img" aria-label="바다 위로 해가 뜨는 사진"><defs><linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9D3F0"/><stop offset="1" stop-color="#F3DCCF"/></linearGradient></defs><rect width="190" height="142" fill="url(#sky1)"/><circle cx="95" cy="88" r="22" fill="#F2B48E"/><rect y="88" width="190" height="54" fill="#7E98CC"/><path d="M20 102h40M82 110h48M142 100h30M40 122h58M120 128h40" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/></svg>',
-    table: '<svg viewBox="0 0 190 142" role="img" aria-label="횟집 상차림 사진"><rect width="190" height="142" fill="#DAD5EA"/><circle cx="64" cy="72" r="40" fill="#fff"/><circle cx="64" cy="72" r="31" fill="none" stroke="#7E98CC" stroke-width="2"/><path d="M46 66c8-10 26-10 36 0M48 80c8-6 22-6 32 0" stroke="#F2B48E" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="142" cy="46" r="22" fill="#fff"/><circle cx="142" cy="46" r="9" fill="#A9B8E0"/><circle cx="146" cy="106" r="24" fill="#fff"/><path d="M134 104h24M136 112h20" stroke="#7B5CC0" stroke-opacity=".45" stroke-width="5" stroke-linecap="round"/><path d="M104 12l26 40M112 10l24 40" stroke="#59607F" stroke-width="3" stroke-linecap="round"/></svg>',
-    jump: '<svg viewBox="0 0 190 142" role="img" aria-label="바닷가에서 점프하는 사진"><rect width="190" height="142" fill="#D6DEF4"/><rect y="96" width="190" height="46" fill="#7E98CC"/><rect y="118" width="190" height="24" fill="#ECE5D8"/><circle cx="95" cy="38" r="8" fill="#263057"/><path d="M95 47v26M95 54L78 38M95 54l17-16M95 73l-11 16M95 73l11 16" stroke="#263057" stroke-width="5" stroke-linecap="round"/><ellipse cx="95" cy="126" rx="16" ry="3" fill="#263057" opacity=".15"/></svg>',
-    four: `<svg viewBox="0 0 190 142" role="img" aria-label="바닷가에서 네 사람이 함께 찍은 사진"><defs><linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9D3F0"/><stop offset="1" stop-color="#F3DCCF"/></linearGradient></defs><rect width="190" height="142" fill="url(#sky2)"/><circle cx="26" cy="44" r="12" fill="#F2B48E"/><rect y="74" width="190" height="40" fill="#7E98CC"/><rect y="104" width="190" height="38" fill="#ECE5D8"/>${person(46, T.people['지우'].color)}${person(78, T.people['도윤'].color)}${person(110, T.people['민재'].color)}${person(142, T.people['당신'].color)}</svg>`,
+    sunrise: `<svg viewBox="0 0 190 142" preserveAspectRatio="xMidYMid slice" role="img" aria-label="바다 위로 해가 뜨는 사진">${SKY}<circle cx="95" cy="84" r="26" fill="#F2B48E"/><rect y="84" width="190" height="58" fill="#7E98CC"/><path d="M70 96h50M80 106h30M88 116h14" stroke="#F6D2BC" stroke-width="3" stroke-linecap="round" opacity=".8"/><path d="M18 104h26M140 112h30M30 126h22" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/></svg>`,
+    group: `<svg viewBox="0 0 190 142" preserveAspectRatio="xMidYMid slice" role="img" aria-label="바닷가 단체 사진. 네 사람 사이에 한 자리가 비어 있다">${SKY}<circle cx="156" cy="34" r="12" fill="#F2B48E"/><rect y="64" width="190" height="36" fill="#7E98CC"/><rect y="98" width="190" height="44" fill="#ECE5D8"/>`
+      + [['지우', 35], ['도윤', 65], ['민재', 95], [null, 125], ['당신', 155]].map(([n, x]) => n
+        ? `<ellipse cx="${x}" cy="122" rx="11" ry="2.6" fill="#263057" opacity=".12"/><circle cx="${x}" cy="104" r="12" fill="${pc(n)}"/>`
+        : `<circle cx="${x}" cy="104" r="12" fill="none" stroke="#A994D6" stroke-width="1.8" stroke-dasharray="3.2 3"/>`).join('')
+      + '</svg>',
+    table: `<svg viewBox="0 0 190 142" preserveAspectRatio="xMidYMid slice" role="img" aria-label="위에서 내려다본 횟집 식탁. 네 사람이 둘러앉아 있다"><rect width="190" height="142" fill="#DAD5EA"/><rect x="48" y="36" width="94" height="70" rx="14" fill="#F7F5FB"/><circle cx="76" cy="62" r="13" fill="#fff" stroke="#C5CDE8" stroke-width="2"/><circle cx="76" cy="62" r="6" fill="#F2B48E"/><circle cx="114" cy="80" r="15" fill="#fff" stroke="#C5CDE8" stroke-width="2"/><path d="M106 78h16M108 84h12" stroke="#F2B48E" stroke-width="3.5" stroke-linecap="round"/><circle cx="112" cy="52" r="6" fill="#A9B8E0"/>`
+      + `<circle cx="95" cy="20" r="11" fill="${pc('지우')}"/><circle cx="95" cy="122" r="11" fill="${pc('도윤')}"/><circle cx="30" cy="71" r="11" fill="${pc('민재')}"/><circle cx="160" cy="71" r="11" fill="${pc('당신')}"/></svg>`,
+    jump: `<svg viewBox="0 0 190 142" preserveAspectRatio="xMidYMid slice" role="img" aria-label="바닷가에서 높이 뛰어오른 사진">${SKY}<rect y="88" width="190" height="30" fill="#7E98CC"/><rect y="116" width="190" height="26" fill="#ECE5D8"/><circle cx="95" cy="44" r="14" fill="${pc('도윤')}"/><path d="M80 66q15 10 30 0M84 76q11 7 22 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".85"/><ellipse cx="95" cy="128" rx="13" ry="2.8" fill="#263057" opacity=".14"/></svg>`,
   };
+  PHOTO.four = PHOTO.group;
 
   /* ---------- 일반 화면 ---------- */
   const filmChat = (lines) => lines.map((m, i) => {
@@ -131,7 +139,7 @@
           <h1 class="display">${nl(T.meta.headline)}</h1>
           <p class="lede">${nl(T.meta.question)}</p>
           <ul class="notes">
-            <li>친구들의 단톡방에서 시작하는 4분 정도의 이야기예요.</li>
+            <li>친구들의 단톡방에서 시작하는 3분 정도의 이야기예요.</li>
             <li>언제든 멈출 수 있어요. 개인적인 경험을 적거나 공개할 필요는 없어요.</li>
             <li>고른 답장과 쓴 문장은 저장하거나 보내지 않아요.</li>
           </ul></div>`,
@@ -193,8 +201,8 @@
     },
     message() {
       const M = T.message;
-      const lines = M.lines.map((l, i) => `<p class="line${i === 1 ? ' mid' : ''}" style="animation-delay:${i * 1.3}s">${nl(l)}</p>`).join('');
-      const later = `style="opacity:0;animation:line-in 1s var(--ease) ${M.lines.length * 1.3 + 0.2}s forwards"`;
+      const lines = M.lines.map((l, i) => `<p class="line${i === 1 ? ' mid' : ''}" style="animation-delay:${i * 1.0}s">${nl(l)}</p>`).join('');
+      const later = `style="opacity:0;animation:line-in 1s var(--ease) ${M.lines.length * 1.0 + 0.2}s forwards"`;
       const elsewhere = M.elsewhere.map((e) => `<div><b>${esc(e.where)}</b><span>${esc(e.scene)}</span></div>`).join('');
       return {
         html: `<div class="message">${lines}</div>
@@ -270,7 +278,7 @@
   function filmTime(i) {
     const sc = T.film[i];
     if (reduceMotion) return 9000;
-    return 1800 + (sc.chat ? sc.chat.length * 1000 : 900) + sc.caption.length * 40;
+    return 1300 + (sc.chat ? sc.chat.length * 850 : 700) + sc.caption.length * 30;
   }
   function startFilmTimer() {
     clearTimeout(filmTimer);
@@ -297,16 +305,17 @@
 
   function renderChat(screen) {
     const viewer = screen === 'chat2'
-      ? `<span class="viewer one">${ONE}의 화면</span>`
+      ? `<span class="viewer one">${ONE}의 화면, 밤 11시</span>`
       : screen === 'chat3' ? '<span class="viewer me">다시, 그 순간</span>' : '<span class="viewer me">나의 화면</span>';
     panel.innerHTML = `<div class="room">
         <div class="room-head"><b>${esc(T.room.name)}<span>${T.room.count}</span></b>${viewer}</div>
-        <div class="chat-wrap"><div class="chat" id="chat" aria-live="polite"></div>
+        <div class="chat-wrap"><div class="chat" id="chat" aria-live="polite"><p class="date-div"><span>${esc(T.room.date)}</span></p></div>
           <button class="jump" id="jump" data-act="jump" hidden>${ICON.down}대화 이어 보기</button></div>
         <div class="composer" id="composer"></div>
       </div>`;
     actions.innerHTML = '';
     S.hold = false;
+    clock = T.room.start; tickN = 0;
     const c = chatEl();
     c.addEventListener('scroll', () => {
       const near = c.scrollHeight - c.scrollTop - c.clientHeight < 72;
@@ -359,21 +368,43 @@
     const color = who === ONE && S.screen !== 'chat1' ? p.reveal : p.color;
     return { initial: p.initial, color, tint: p.tint };
   }
-  function appendMsg({ who, text, photo, side = 'them', focus = false }) {
+  let clock = T.room.start;
+  let tickN = 0;
+  const fmtTime = (m) => { const h = Math.floor(m / 60) % 24; const mm = String(m % 60).padStart(2, '0'); return `${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${mm}`; };
+  function startRead(el) {
+    const u = el.querySelector('.unread'); if (!u) return;
+    let n = T.room.count - 1;
+    const step = () => {
+      if (!u.isConnected) return;
+      n -= 1 + (Math.random() < 0.35 ? 1 : 0);
+      if (n <= 0) { u.remove(); return; }
+      u.textContent = n;
+      setTimeout(step, reduceMotion ? 120 : 380 + Math.random() * 650);
+    };
+    setTimeout(step, reduceMotion ? 120 : 600 + Math.random() * 500);
+  }
+  const photoBundle = (list, more) => `<div class="bubble photos">${list.map((k, i) => `<span class="ph ph${i}"${i === list.length - 1 && more ? ` data-more="+${more}"` : ''}>${PHOTO[k]}</span>`).join('')}</div>`;
+  function appendMsg({ who, text, photo, photos, more, side = 'them', focus = false }) {
     const c = chatEl(); if (!c) return null;
     const prev = lastMsg();
     const cont = prev && prev.classList.contains('msg') && prev.dataset.who === who && prev.dataset.side === side;
+    if (++tickN % 2 === 0) clock += 1;
+    const time = fmtTime(clock);
+    if (cont && prev.dataset.time === time) { const t = prev.querySelector('.meta time'); if (t) t.remove(); }
     const isYou = who === '당신';
     const el = document.createElement('div');
     el.className = `msg ${side}${cont ? ' cont' : ''}${who === ONE && S.screen !== 'chat1' ? ' one' : ''}${isYou ? ' you' : ''}${focus ? ' focus' : ''}`;
-    el.dataset.who = who; el.dataset.side = side;
+    el.dataset.who = who; el.dataset.side = side; el.dataset.time = time;
     const p = personOf(who);
-    const bubble = photo
-      ? `<div class="bubble photo">${PHOTO[photo]}</div>`
-      : `<div class="bubble"${side === 'them' ? ` style="background:${p.tint}"` : ''}>${esc(text)}</div>`;
-    if (side === 'mine') el.innerHTML = bubble;
-    else el.innerHTML = `<i class="av${isYou ? ' you' : ''}" style="background:${p.color}">${p.initial}</i><div><span class="name">${esc(who)}</span>${bubble}</div>`;
+    const body = photos ? photoBundle(photos, more)
+      : photo ? `<div class="bubble photo">${PHOTO[photo]}</div>`
+      : `<div class="bubble"${side === 'them' ? ` style="--tint:${p.tint}"` : ''}>${esc(text)}</div>`;
+    const meta = `<span class="meta">${side === 'mine' ? `<b class="unread">${T.room.count - 1}</b>` : ''}<time>${time}</time></span>`;
+    const row = side === 'mine' ? `<div class="row">${meta}${body}</div>` : `<div class="row">${body}${meta}</div>`;
+    if (side === 'mine') el.innerHTML = row;
+    else el.innerHTML = `<i class="av${isYou ? ' you' : ''}" style="background:${p.color}">${p.initial}</i><div><span class="name">${esc(who)}</span>${row}</div>`;
     c.appendChild(el);
+    if (side === 'mine') startRead(el);
     scrollChat();
     return el;
   }
@@ -400,10 +431,10 @@
   }
   async function other(st, id) {
     const done = showTyping(st.who);
-    const ms = st.photo ? 800 : 420 + Math.min(900, (st.text || '').length * 32);
+    const ms = st.photo || st.photos ? 700 : 320 + Math.min(800, (st.text || '').length * 25);
     const ok = await wait(ms, id); done();
     if (!ok) return false;
-    return appendMsg({ who: st.who, text: st.text, photo: st.photo, focus: st.focus }) || true;
+    return appendMsg({ who: st.who, text: st.text, photo: st.photo, photos: st.photos, more: st.more, focus: st.focus }) || true;
   }
   async function typeInput(text, id) {
     const box = $('#inputText'); if (!box) return false;
@@ -463,7 +494,7 @@
       }
       if (!(await other(st, id))) return;
       if (st.harin) { moveDist(0.06); field.set(inside(S.dist), { duration: 1600 }); }
-      if (!(await wait(620, id))) return;
+      if (!(await wait(480, id))) return;
     }
     if (answered() < 3) { moveDist(0.1); field.set(inside(S.dist), { duration: 1600 }); }
     endComposer(T.chat1End, '계속', 'toReveal');
@@ -475,7 +506,7 @@
       if (id !== RUN) return;
       if (st.thought) {
         appendThought(st.thought);
-        if (!(await wait(1900, id))) return;
+        if (!(await wait(1500, id))) return;
         continue;
       }
       if (st.me) {
@@ -489,7 +520,7 @@
           if (!(await wait(500, id))) return;
         }
         appendThought(a.harin ? st.reached : st.missed);
-        if (!(await wait(1900, id))) return;
+        if (!(await wait(1500, id))) return;
         continue;
       }
       if (st.end) {
@@ -506,7 +537,7 @@
         continue;
       }
       if (!(await other(st, id))) return;
-      if (!(await wait(560, id))) return;
+      if (!(await wait(450, id))) return;
     }
     endComposer('', '계속', 'toMirror');
   }
@@ -551,6 +582,7 @@
     S.screen = screen;
     S.fast = false; S.hold = false;
     const isChat = !!CHAT[screen];
+    document.body.classList.toggle('night', screen === 'reveal' || screen === 'chat2');
     setNote('');
     renderTop();
     stageFor(screen);
