@@ -72,6 +72,8 @@
       canvas.addEventListener('pointermove', (e) => this.move(e));
       canvas.addEventListener('pointerup', (e) => this.up(e));
       canvas.addEventListener('pointercancel', () => { this.ptr = null; });
+      canvas.addEventListener('pointerleave', () => { this.hover = null; });
+      this.hover = null; this.ripple = null; this.prevView = { yaw: this.view.yaw, pitch: this.view.pitch };
       if ('IntersectionObserver' in window) {
         new IntersectionObserver((es) => { this.visible = es[0].isIntersecting; }).observe(canvas);
       }
@@ -106,6 +108,11 @@
             vx: 0, vy: 0, vz: 0,
             born: this.first ? now + i * step : now,
             col: TYPE[p.t].color, colOne: mix(TYPE[p.t].color, INK, 0.38),
+            // 모양 속 원 하나하나가 제자리로 돌아가려는 용수철처럼 움직여요.
+            soft: geo(p.t).pts.map(() => {
+              const a2 = Math.random() * Math.PI * 2, r2 = reduceMotion ? 0 : 0.35 + Math.random() * 0.3;
+              return { x: Math.cos(a2) * r2, y: Math.sin(a2) * r2, vx: 0, vy: 0, ph: Math.random() * Math.PI * 2 };
+            }),
           };
           this.byKey.set(key, m);
         }
@@ -160,6 +167,17 @@
         m.vx *= 0.84; m.vy *= 0.84; m.vz *= 0.84;
         m.x += m.vx; m.y += m.vy; m.z += m.vz;
       });
+      // 원들의 말랑한 움직임: 제자리로 당기는 힘 + 감쇠, 돌릴 때는 살짝 뒤따라오는 출렁임
+      const dyaw = this.view.yaw - this.prevView.yaw, dpitch = this.view.pitch - this.prevView.pitch;
+      this.prevView = { yaw: this.view.yaw, pitch: this.view.pitch };
+      const jx = Math.abs(dyaw) > 0.004 ? -dyaw * 0.45 : 0, jy = Math.abs(dpitch) > 0.004 ? -dpitch * 0.45 : 0;
+      M.forEach((m) => {
+        m.soft.forEach((d) => {
+          d.vx = d.vx * 0.88 - d.x * 0.06 + jx;
+          d.vy = d.vy * 0.88 - d.y * 0.06 + jy;
+          d.x += d.vx; d.y += d.vy;
+        });
+      });
       this.alpha = Math.max(0.04, this.alpha * 0.993);
     }
     project(m) {
@@ -182,7 +200,13 @@
     }
     nodesOf(m, P) {
       const sz = MR * P.f * this.view.s * (m.me ? 1.2 : 1);
-      return m.geo.pts.map((p) => [P.X + p.x * sz, P.Y + p.y * sz]);
+      const t = this.now || 0;
+      const breathe = reduceMotion ? 1 : 1 + 0.025 * Math.sin(t / 1400 + m.ts % 7);
+      return m.geo.pts.map((p, k) => {
+        const d = m.soft[k];
+        const wx = reduceMotion ? 0 : 0.055 * Math.sin(t / 900 + d.ph), wy = reduceMotion ? 0 : 0.055 * Math.cos(t / 1100 + d.ph * 1.3);
+        return [P.X + (p.x * breathe + d.x + wx) * sz, P.Y + (p.y * breathe + d.y + wy) * sz];
+      });
     }
     draw(now) {
       const c = this.ctx; c.clearRect(0, 0, this.w, this.h);
@@ -194,6 +218,7 @@
       }
       const P = this.motifs.map((m) => (now >= m.born ? this.project(m) : null));
       const pts = this.motifs.map((m, i) => (P[i] ? this.nodesOf(m, P[i]) : null));
+      this.touch(P, pts, now);
       const depth = (f) => clamp((f - 0.72) / 0.5, 0.28, 1);
       // 약속과 약속을 잇는 선: 서로 가장 가까운 원끼리, 새 약속 쪽으로 자라나듯
       this.edges.forEach((E) => {
@@ -202,6 +227,14 @@
         A.forEach((p) => B.forEach((q) => { const d = (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2; if (d < bd) { bd = d; best = [p, q]; } }));
         const g = clamp((now - this.motifs[E.b].born) / 650, 0, 1);
         const [p, q] = best;
+        if (!reduceMotion && g >= 1) {
+          const ia = A.indexOf(p), ib = B.indexOf(q);
+          const ux = q[0] - p[0], uy = q[1] - p[1], ul = Math.hypot(ux, uy) || 1;
+          const da2 = this.motifs[E.a].soft[ia], db2 = this.motifs[E.b].soft[ib];
+          const k2 = 0.0025;
+          if (da2) { da2.vx += (ux / ul) * k2; da2.vy += (uy / ul) * k2; }
+          if (db2) { db2.vx -= (ux / ul) * k2; db2.vy -= (uy / ul) * k2; }
+        }
         c.globalAlpha = 0.34 * depth((P[E.a].f + P[E.b].f) / 2);
         c.strokeStyle = INK; c.lineWidth = 1;
         c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(p[0] + (q[0] - p[0]) * g, p[1] + (q[1] - p[1]) * g); c.stroke();
@@ -261,13 +294,39 @@
         this.view.yaw += d * (reduceMotion ? 1 : 0.05);
         this.view.pitch += (0.2 - this.view.pitch) * 0.05;
       } else if (!reduceMotion && !this.ptr && now > this.idleUntil) this.view.yaw += 0.0018;
+      this.now = now;
       this.step(now); this.fit(now); this.draw(now);
     }
+    // 마우스를 가까이 대면 원들이 살짝 비켜나고, 누르면 그 자리에서 물결처럼 퍼져요.
+    touch(P, pts, now) {
+      if (reduceMotion) { this.ripple = null; return; }
+      const h = this.hover && now - this.hover.t < 1200 ? this.hover : null;
+      const rp = this.ripple; this.ripple = null;
+      if (!h && !rp) return;
+      this.motifs.forEach((m, i) => {
+        const N = pts[i]; if (!N) return;
+        const sz = Math.max(8, MR * P[i].f * this.view.s);
+        N.forEach((q, k) => {
+          const d = m.soft[k];
+          if (h && !this.ptr) {
+            const dx = q[0] - h.x, dy = q[1] - h.y, dist = Math.hypot(dx, dy);
+            if (dist < 46 && dist > 0.1) { const f = (1 - dist / 46) * 0.9 / sz; d.vx += (dx / dist) * f; d.vy += (dy / dist) * f; }
+          }
+          if (rp) {
+            const dx = q[0] - rp.x, dy = q[1] - rp.y, dist = Math.hypot(dx, dy);
+            if (dist < 110 && dist > 0.1) { const f = (1 - dist / 110) * 5 / sz; d.vx += (dx / dist) * f; d.vy += (dy / dist) * f; }
+          }
+        });
+      });
+    }
     down(e) {
+      const rr = this.cv.getBoundingClientRect();
+      this.ripple = { x: e.clientX - rr.left, y: e.clientY - rr.top };
       this.ptr = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw: this.view.yaw, pitch: this.view.pitch, moved: false };
       try { this.cv.setPointerCapture(e.pointerId); } catch (err) { /* 무시 */ }
     }
     move(e) {
+      if (e.pointerType === 'mouse') { const rr = this.cv.getBoundingClientRect(); this.hover = { x: e.clientX - rr.left, y: e.clientY - rr.top, t: performance.now() }; }
       const p = this.ptr; if (!p || p.id !== e.pointerId) return;
       const dx = e.clientX - p.x, dy = e.clientY - p.y;
       if (Math.abs(dx) + Math.abs(dy) > 5) p.moved = true;
