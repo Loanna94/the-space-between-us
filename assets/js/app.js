@@ -20,7 +20,16 @@
   const S = {
     screen: 'intro', filmIdx: 0, answers: {}, dist: 0.3,
     commit: null, custom: '', fast: false, hold: false, pending: null,
+    rfast: false,
   };
+  // 검수 모드: 주소 끝에 ?review 를 붙이면 켜지고(?review=0 으로 끔), 이 탭에서는 계속 유지돼요.
+  const REVIEW = (() => {
+    try {
+      const q = new URLSearchParams(location.search);
+      if (q.has('review')) sessionStorage.setItem('tsbu-review', q.get('review') === '0' ? '' : '1');
+      return sessionStorage.getItem('tsbu-review') === '1';
+    } catch (e) { return false; }
+  })();
   const answered = () => KEYS.filter((k) => S.answers[k] && S.answers[k].harin).length;
 
   /* ---------- 방문 기록(익명 페이지 경로만) ---------- */
@@ -47,7 +56,7 @@
   function renderTop() {
     if (S.screen === 'intro') {
       top.innerHTML = `<span class="wordmark">THE SPACE BETWEEN US</span>
-        <button class="icon-btn" data-act="about" aria-label="이 캠페인에 대해">${ICON.info}</button>`;
+        <span style="display:flex;gap:6px">${REVIEW_BTN()}<button class="icon-btn" data-act="about" aria-label="이 캠페인에 대해">${ICON.info}</button></span>`;
       return;
     }
     const [done, now] = PROG[S.screen];
@@ -56,8 +65,9 @@
     const label = now >= 0 ? `${now + 1}/${n} ${T.chapters[now]}` : `${n}/${n}`;
     const back = S.screen === 'result' ? `<button class="icon-btn back" data-act="backToCommit" aria-label="실천 약속 다시 고르기">${ICON.back}</button>` : '';
     top.innerHTML = `${back}<span class="wordmark wide-only">THE SPACE BETWEEN US</span><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${done}" aria-valuetext="${label}">${segs}</div>
-      <button class="icon-btn" data-act="pause" aria-label="잠시 멈추기">${ICON.close}</button>`;
+      ${REVIEW_BTN()}<button class="icon-btn" data-act="pause" aria-label="잠시 멈추기">${ICON.close}</button>`;
   }
+  function REVIEW_BTN() { return REVIEW ? '<button class="icon-btn review" data-act="review" aria-label="섹션 바로 가기(검수용)">섹션 이동</button>' : ''; }
 
   /* ---------- 원 배치 ---------- */
   const dashFor = (d) => Math.min(1, Math.max(0, (d - 0.2) * 1.8));
@@ -278,7 +288,7 @@
             <canvas id="mapCanvas" role="img" aria-label="사람들이 고른 실천 약속이 종류별로 모여 이어진 지도"></canvas>
             <div id="mapLegend"></div>
             <button class="btn btn-primary" id="addMap" data-act="addMap">내 약속을 지도에 더하기</button>
-            <p class="map-done" id="mapDone" hidden>내 약속도 지도에 있어요. '나'라고 적힌 모양이 내 약속이에요.</p>
+            <p class="map-done" id="mapDone" hidden>내 약속도 지도에 있어요.<br>'나'라고 적힌 모양이 내 약속이에요.</p>
             <p class="small map-privacy">약속의 종류와 시각만 익명으로 저장돼요. 이름과 직접 쓴 문장은 저장되지 않아요.</p>
           </section>
           <p class="closing">${esc(T.closing)}</p>
@@ -302,7 +312,7 @@
   function pledge() {
     if (S.commit === 'custom') return { text: S.custom.trim(), cap: '관계적 포용 역량', capLine: '관계적 포용 역량', note: T.customShapeNote };
     const c = T.commitments.find((x) => x.id === S.commit) || T.commitments[0];
-    return { text: c.text, cap: `${c.capacityKo} (${c.capacity})`, capLine: `${c.capacityKo} · ${c.capacity}`, note: c.shapeNote };
+    return { text: c.text, cardText: c.cardText, cap: `${c.capacityKo} (${c.capacity})`, capLine: `${c.capacityKo} · ${c.capacity}`, note: c.shapeNote };
   }
   const shapeFor = () => shape(S.commit === 'custom' ? 'ring' : S.commit);
 
@@ -326,7 +336,7 @@
   let RUN = 0;
   const CHAT = { chat1: runChat1, chat2: runChat2, chat3: runChat3 };
   const wait = (ms, id) => new Promise((res) => {
-    let left = reduceMotion ? ms * 0.4 : S.fast ? ms * 0.3 : ms;
+    let left = S.rfast ? ms * 0.12 : reduceMotion ? ms * 0.4 : S.fast ? ms * 0.3 : ms;
     const tick = () => {
       if (id !== RUN) return res(false);
       if (S.hold) return setTimeout(tick, 200);
@@ -733,6 +743,65 @@
     s.scrim.querySelector('[data-x="restart"]').addEventListener('click', () => { s.close(); restart(); });
     s.scrim.querySelector('[data-x="resume"]').addEventListener('click', () => { if (S.screen === 'film') startFilmTimer(); });
   }
+  /* ---------- 검수용 섹션 이동 ---------- */
+  // 하린에게 보낸 답장 수(n)에 맞춰 대화방 답을 채우고, 원의 거리를 대화방과 같은 규칙으로 계산해요.
+  function simulateAnswers(n) {
+    S.answers = {}; S.dist = 0.3;
+    let used = 0;
+    T.chat1.forEach((st) => {
+      if (st.choice) {
+        const harin = used < n;
+        const opt = harin ? st.options.find((o) => o.harin) : st.options.find((o) => !o.harin);
+        if (harin) used++;
+        S.answers[st.choice] = { text: opt.text, harin: !!opt.harin };
+        moveDist(opt.harin ? -0.22 : 0.2);
+      } else if (st.harin) moveDist(0.06);
+    });
+    if (answered() < 3) moveDist(0.1);
+  }
+  function openReview() {
+    const n0 = Object.keys(S.answers).length ? answered() : 0;
+    const items = [
+      ['intro', '처음 화면', ''], ['film', '배경 장면', ''],
+      ['chat1', '1. 대화방', '', 1], ['reveal', '반전', '모두에게 즐거운 밤이었을까요?'],
+      ['chat2', '2. 하린의 화면', '', 1], ['mirror', '거울', '답장을 받은 건 N개'],
+      ['chat3', '3. 다시, 그 순간', '놓친 순간 쓰기', 1], ['link', '하린의 원 잇기', '끌어서 잇는 단계'],
+      ['message', '메시지', '세 줄 메시지'], ['commit', '4. 내가 실천할 행동', '', 1],
+      ['result', '결과', '실천 카드, 소속감 지도'],
+    ];
+    const s = sheet(`<div class="review-sheet"><h2>섹션 바로 가기</h2>
+      <p class="small">검수용이에요. 주소에 ?review 를 붙였을 때만 보여요.</p>
+      <h3>하린에게 보낸 답장 수</h3>
+      <div class="seg" role="group" aria-label="하린에게 보낸 답장 수">${[0, 1, 2, 3].map((n) => `<button data-n="${n}" aria-pressed="${n === n0}">${n}개</button>`).join('')}</div>
+      <div class="jumps">${items.map(([id, t, sub, ch]) => `<button data-go="${id}" class="${ch ? 'ch' : ''}">${t}${sub ? `<small>${sub}</small>` : ''}</button>`).join('')}</div>
+      <label class="fast"><input type="checkbox" id="rfast" ${S.rfast ? 'checked' : ''}> 대화 아주 빠르게 보기</label>
+      <div class="btns"><button class="btn btn-ghost" data-close>닫기</button></div></div>`);
+    let n = n0;
+    const root = s.scrim;
+    const sync = () => {
+      root.querySelectorAll('.seg button').forEach((b) => b.setAttribute('aria-pressed', Number(b.dataset.n) === n));
+      const c3 = root.querySelector('[data-go="chat3"]');
+      c3.disabled = n === 3;
+      c3.querySelector('small').textContent = n === 3 ? '세 번 모두 답하면 건너뛰어요' : `놓친 순간 ${3 - n}개 쓰기`;
+    };
+    sync();
+    root.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => { n = Number(b.dataset.n); sync(); }));
+    root.querySelector('#rfast').addEventListener('change', (e) => { S.rfast = e.target.checked; });
+    root.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => {
+      const to = b.dataset.go;
+      s.close();
+      simulateAnswers(n);
+      clearTimeout(filmTimer);
+      if (to === 'intro') { restart(); return; }
+      if (to === 'film') { S.filmIdx = 0; go('film'); return; }
+      if (to === 'chat1') { S.answers = {}; S.dist = 0.3; go('chat1'); return; }
+      if (to === 'link') { S.linked = false; go('message'); return; }
+      if (to === 'message') { S.linked = true; go('message'); return; }
+      if (to === 'result' && !S.commit) S.commit = 'look';
+      go(to);
+    }));
+  }
+
   function openAbout() {
     sheet(`<h2>이 캠페인에 대해</h2>
       <p>THE SPACE BETWEEN US는 단톡방으로 이어진 가족, 친구, 동료처럼 가까운 관계 안에서 생기는 ‘보이지 않는 소외’를 다루는 인터랙티브 소셜 캠페인이에요.</p>
@@ -775,7 +844,7 @@
     const url = location.host || 'the-space-between-us-lilac.vercel.app';
     const s = sheet(`<h2>나의 실천 카드</h2><p class="small">만드는 중이에요…</p>`);
     let card;
-    try { card = await window.TSBUShare.makeCard({ pledge: p.text, capacity: p.capLine, url, scene: shapeFor() }); }
+    try { card = await window.TSBUShare.makeCard({ pledge: p.cardText || p.text, capacity: p.capLine, url, scene: shapeFor() }); }
     catch (e) {
       s.scrim.querySelector('.sheet').innerHTML = `<h2>카드를 만들지 못했어요.</h2><p>다른 브라우저에서 다시 시도하거나, 약속 복사하기를 이용해 주세요.</p><div class="btns"><button class="btn btn-ghost" data-close>닫기</button></div>`;
       return;
@@ -877,6 +946,7 @@
       case 'restart': restart(); break;
       case 'pause': openPause(); break;
       case 'about': openAbout(); break;
+      case 'review': openReview(); break;
     }
   });
   document.addEventListener('submit', (e) => {
