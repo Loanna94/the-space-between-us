@@ -56,7 +56,7 @@
   function renderTop() {
     if (S.screen === 'intro') {
       top.innerHTML = `<span class="wordmark">THE SPACE BETWEEN US</span>
-        <span style="display:flex;gap:6px">${REVIEW_BTN()}<button class="icon-btn" data-act="about" aria-label="이 캠페인에 대해">${ICON.info}</button></span>`;
+        <span style="display:flex;gap:6px">${REVIEW_BTN()}</span>`;
       return;
     }
     const [done, now] = PROG[S.screen];
@@ -168,7 +168,8 @@
             <li>언제든 멈출 수 있어요. 개인적인 경험을 적거나 공개할 필요는 없어요.</li>
             <li>고른 답장과 쓴 문장은 저장하지 않아요. 실천 약속은 원할 때만 익명으로 '소속감 지도'에 더해져요.</li>
           </ul></div>`,
-        actions: `<button class="btn btn-primary" data-act="toFilm">이야기 시작하기</button>`,
+        actions: `<button class="btn btn-primary" data-act="toFilm">이야기 시작하기</button>
+          <div class="btn-row"><button class="btn btn-ghost btn-sm" data-act="about">이 캠페인에 대해</button><a class="btn btn-ghost btn-sm" href="/case">만든 과정 보기</a></div>`,
       };
     },
     film() {
