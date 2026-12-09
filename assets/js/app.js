@@ -20,7 +20,16 @@
   const S = {
     screen: 'intro', filmIdx: 0, answers: {}, dist: 0.3,
     commit: null, custom: '', fast: false, hold: false, pending: null,
+    rfast: false,
   };
+  // 검수 모드: 주소 끝에 ?review 를 붙이면 켜지고(?review=0 으로 끔), 이 탭에서는 계속 유지돼요.
+  const REVIEW = (() => {
+    try {
+      const q = new URLSearchParams(location.search);
+      if (q.has('review')) sessionStorage.setItem('tsbu-review', q.get('review') === '0' ? '' : '1');
+      return sessionStorage.getItem('tsbu-review') === '1';
+    } catch (e) { return false; }
+  })();
   const answered = () => KEYS.filter((k) => S.answers[k] && S.answers[k].harin).length;
 
   /* ---------- 방문 기록(익명 페이지 경로만) ---------- */
@@ -47,7 +56,7 @@
   function renderTop() {
     if (S.screen === 'intro') {
       top.innerHTML = `<span class="wordmark">THE SPACE BETWEEN US</span>
-        <button class="icon-btn" data-act="about" aria-label="이 캠페인에 대해">${ICON.info}</button>`;
+        <span style="display:flex;gap:6px">${REVIEW_BTN()}</span>`;
       return;
     }
     const [done, now] = PROG[S.screen];
@@ -56,8 +65,9 @@
     const label = now >= 0 ? `${now + 1}/${n} ${T.chapters[now]}` : `${n}/${n}`;
     const back = S.screen === 'result' ? `<button class="icon-btn back" data-act="backToCommit" aria-label="실천 약속 다시 고르기">${ICON.back}</button>` : '';
     top.innerHTML = `${back}<span class="wordmark wide-only">THE SPACE BETWEEN US</span><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${n}" aria-valuenow="${done}" aria-valuetext="${label}">${segs}</div>
-      <button class="icon-btn" data-act="pause" aria-label="잠시 멈추기">${ICON.close}</button>`;
+      ${REVIEW_BTN()}<button class="icon-btn" data-act="pause" aria-label="잠시 멈추기">${ICON.close}</button>`;
   }
+  function REVIEW_BTN() { return REVIEW ? '<button class="icon-btn review" data-act="review" aria-label="섹션 바로 가기(검수용)">섹션 이동</button>' : ''; }
 
   /* ---------- 원 배치 ---------- */
   const dashFor = (d) => Math.min(1, Math.max(0, (d - 0.2) * 1.8));
@@ -98,8 +108,23 @@
         field.set(withOne(S.dist, '나'), { duration: 700 });
         break;
       case 'message':
-        field.set(together(), { duration: 1500, outer: 0.85 });
-        field.describe('다섯 개의 원이 같은 원 위에서 서로 이어졌어요.');
+        if (!S.linked) {
+          const d = Math.max(S.dist, 0.66);
+          field.set(cluster({ size: 5, distance: d, dash: 1, me: true, meLabel: '나', otherLabel: ONE, otherRing: 1, linkAlpha: 0.6 }), { duration: 1200, theta: 0 });
+          field.enableDrag('o', {
+            onDrop: ({ dist }) => {
+              if (dist < 64) linkHarin();
+              else {
+                field.set(cluster({ size: 5, distance: d, dash: 1, me: true, meLabel: '나', otherLabel: ONE, otherRing: 1, linkAlpha: 0.6 }), { duration: 650, theta: 0 });
+                const h = $('#dragHint'); if (h) h.textContent = '조금 더 가까이, 다른 원 바로 옆에 놓아 주세요.';
+              }
+            },
+          });
+          field.describe('하린의 원이 무리에서 떨어져 있어요. 끌어서 무리 가까이 놓을 수 있어요.');
+        } else {
+          field.set(together(), { duration: 1500, outer: 0.85, theta: 0 });
+          field.describe('다섯 개의 원이 같은 원 위에서 서로 이어졌어요.');
+        }
         break;
       case 'commit':
       case 'result':
@@ -110,13 +135,21 @@
   }
 
   /* ---------- 사진 ---------- */
-  const person = (x, c) => `<g transform="translate(${x} 0)"><circle cx="0" cy="66" r="9" fill="${c}"/><path d="M-11 104c0-16 5-26 11-26s11 10 11 26z" fill="${c}"/></g>`;
+  /* 원의 언어로 그린 장면: 사람은 원, 비어 있는 자리는 점선 원 */
+  const SKY = '<defs><linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9D3F0"/><stop offset="1" stop-color="#F3DCCF"/></linearGradient></defs><rect width="190" height="142" fill="url(#skyG)"/>';
+  const pc = (name) => T.people[name].color;
   const PHOTO = {
-    sunrise: '<svg viewBox="0 0 190 142" role="img" aria-label="바다 위로 해가 뜨는 사진"><defs><linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9D3F0"/><stop offset="1" stop-color="#F3DCCF"/></linearGradient></defs><rect width="190" height="142" fill="url(#sky1)"/><circle cx="95" cy="88" r="22" fill="#F2B48E"/><rect y="88" width="190" height="54" fill="#7E98CC"/><path d="M20 102h40M82 110h48M142 100h30M40 122h58M120 128h40" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/></svg>',
-    table: '<svg viewBox="0 0 190 142" role="img" aria-label="횟집 상차림 사진"><rect width="190" height="142" fill="#DAD5EA"/><circle cx="64" cy="72" r="40" fill="#fff"/><circle cx="64" cy="72" r="31" fill="none" stroke="#7E98CC" stroke-width="2"/><path d="M46 66c8-10 26-10 36 0M48 80c8-6 22-6 32 0" stroke="#F2B48E" stroke-width="6" stroke-linecap="round" fill="none"/><circle cx="142" cy="46" r="22" fill="#fff"/><circle cx="142" cy="46" r="9" fill="#A9B8E0"/><circle cx="146" cy="106" r="24" fill="#fff"/><path d="M134 104h24M136 112h20" stroke="#7B5CC0" stroke-opacity=".45" stroke-width="5" stroke-linecap="round"/><path d="M104 12l26 40M112 10l24 40" stroke="#59607F" stroke-width="3" stroke-linecap="round"/></svg>',
-    jump: '<svg viewBox="0 0 190 142" role="img" aria-label="바닷가에서 점프하는 사진"><rect width="190" height="142" fill="#D6DEF4"/><rect y="96" width="190" height="46" fill="#7E98CC"/><rect y="118" width="190" height="24" fill="#ECE5D8"/><circle cx="95" cy="38" r="8" fill="#263057"/><path d="M95 47v26M95 54L78 38M95 54l17-16M95 73l-11 16M95 73l11 16" stroke="#263057" stroke-width="5" stroke-linecap="round"/><ellipse cx="95" cy="126" rx="16" ry="3" fill="#263057" opacity=".15"/></svg>',
-    four: `<svg viewBox="0 0 190 142" role="img" aria-label="바닷가에서 네 사람이 함께 찍은 사진"><defs><linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9D3F0"/><stop offset="1" stop-color="#F3DCCF"/></linearGradient></defs><rect width="190" height="142" fill="url(#sky2)"/><circle cx="26" cy="44" r="12" fill="#F2B48E"/><rect y="74" width="190" height="40" fill="#7E98CC"/><rect y="104" width="190" height="38" fill="#ECE5D8"/>${person(46, T.people['지우'].color)}${person(78, T.people['도윤'].color)}${person(110, T.people['민재'].color)}${person(142, T.people['당신'].color)}</svg>`,
+    sunrise: `<svg viewBox="0 0 190 142" preserveAspectRatio="xMidYMid slice" role="img" aria-label="바다 위로 해가 뜨는 사진">${SKY}<circle cx="95" cy="84" r="26" fill="#F2B48E"/><rect y="84" width="190" height="58" fill="#7E98CC"/><path d="M70 96h50M80 106h30M88 116h14" stroke="#F6D2BC" stroke-width="3" stroke-linecap="round" opacity=".8"/><path d="M18 104h26M140 112h30M30 126h22" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/></svg>`,
+    group: `<svg viewBox="0 0 190 142" preserveAspectRatio="xMidYMid slice" role="img" aria-label="바닷가 단체 사진. 네 사람 사이에 한 자리가 비어 있다">${SKY}<circle cx="156" cy="34" r="12" fill="#F2B48E"/><rect y="64" width="190" height="36" fill="#7E98CC"/><rect y="98" width="190" height="44" fill="#ECE5D8"/>`
+      + [['지우', 35], ['도윤', 65], ['민재', 95], [null, 125], ['당신', 155]].map(([n, x]) => n
+        ? `<ellipse cx="${x}" cy="122" rx="11" ry="2.6" fill="#263057" opacity=".12"/><circle cx="${x}" cy="104" r="12" fill="${pc(n)}"/>`
+        : `<circle cx="${x}" cy="104" r="12" fill="none" stroke="#A994D6" stroke-width="1.8" stroke-dasharray="3.2 3"/>`).join('')
+      + '</svg>',
+    table: `<svg viewBox="0 0 190 142" preserveAspectRatio="xMidYMid slice" role="img" aria-label="위에서 내려다본 횟집 식탁. 네 사람이 둘러앉아 있다"><rect width="190" height="142" fill="#DAD5EA"/><rect x="48" y="36" width="94" height="70" rx="14" fill="#F7F5FB"/><circle cx="76" cy="62" r="13" fill="#fff" stroke="#C5CDE8" stroke-width="2"/><circle cx="76" cy="62" r="6" fill="#F2B48E"/><circle cx="114" cy="80" r="15" fill="#fff" stroke="#C5CDE8" stroke-width="2"/><path d="M106 78h16M108 84h12" stroke="#F2B48E" stroke-width="3.5" stroke-linecap="round"/><circle cx="112" cy="52" r="6" fill="#A9B8E0"/>`
+      + `<circle cx="95" cy="20" r="11" fill="${pc('지우')}"/><circle cx="95" cy="122" r="11" fill="${pc('도윤')}"/><circle cx="30" cy="71" r="11" fill="${pc('민재')}"/><circle cx="160" cy="71" r="11" fill="${pc('당신')}"/></svg>`,
+    jump: `<svg viewBox="0 0 190 142" preserveAspectRatio="xMidYMid slice" role="img" aria-label="바닷가에서 높이 뛰어오른 사진">${SKY}<rect y="88" width="190" height="30" fill="#7E98CC"/><rect y="116" width="190" height="26" fill="#ECE5D8"/><circle cx="95" cy="44" r="14" fill="${pc('도윤')}"/><path d="M80 66q15 10 30 0M84 76q11 7 22 0" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" opacity=".85"/><ellipse cx="95" cy="128" rx="13" ry="2.8" fill="#263057" opacity=".14"/></svg>`,
   };
+  PHOTO.four = PHOTO.group;
 
   /* ---------- 일반 화면 ---------- */
   const filmChat = (lines) => lines.map((m, i) => {
@@ -131,11 +164,12 @@
           <h1 class="display">${nl(T.meta.headline)}</h1>
           <p class="lede">${nl(T.meta.question)}</p>
           <ul class="notes">
-            <li>친구들의 단톡방에서 시작하는 4분 정도의 이야기예요.</li>
+            <li>친구들의 단톡방에서 시작하는 3분 정도의 이야기예요.</li>
             <li>언제든 멈출 수 있어요. 개인적인 경험을 적거나 공개할 필요는 없어요.</li>
-            <li>고른 답장과 쓴 문장은 저장하거나 보내지 않아요.</li>
+            <li>고른 답장과 쓴 문장은 저장하지 않아요. 실천 약속은 원할 때만 익명으로 '소속감 지도'에 더해져요.</li>
           </ul></div>`,
-        actions: `<button class="btn btn-primary" data-act="toFilm">이야기 시작하기</button>`,
+        actions: `<button class="btn btn-primary" data-act="toFilm">이야기 시작하기</button>
+          <div class="btn-row"><button class="btn btn-ghost btn-sm" data-act="about">이 캠페인에 대해</button><a class="btn btn-ghost btn-sm" href="/case">만든 과정 보기</a></div>`,
       };
     },
     film() {
@@ -192,9 +226,17 @@
       };
     },
     message() {
+      if (!S.linked) {
+        return {
+          html: `<p class="chapter">마지막으로</p>
+            <h2 class="title">하린의 원을 끌어와\n무리와 이어 주세요.</h2>
+            <p class="small" id="dragHint">그림 속 하린의 원을 끌어 다른 원들 가까이 놓아 보세요.</p>`,
+          actions: `<button class="btn btn-ghost" data-act="linkNow">끌지 않고 이어 주기</button>`,
+        };
+      }
       const M = T.message;
-      const lines = M.lines.map((l, i) => `<p class="line${i === 1 ? ' mid' : ''}" style="animation-delay:${i * 1.3}s">${nl(l)}</p>`).join('');
-      const later = `style="opacity:0;animation:line-in 1s var(--ease) ${M.lines.length * 1.3 + 0.2}s forwards"`;
+      const lines = M.lines.map((l, i) => `<p class="line${i === 1 ? ' mid' : ''}" style="animation-delay:${i * 1.0}s">${nl(l)}</p>`).join('');
+      const later = `style="opacity:0;animation:line-in 1s var(--ease) ${M.lines.length * 1.0 + 0.2}s forwards"`;
       const elsewhere = M.elsewhere.map((e) => `<div><b>${esc(e.where)}</b><span>${esc(e.scene)}</span></div>`).join('');
       return {
         html: `<div class="message">${lines}</div>
@@ -241,11 +283,21 @@
             </div>
             <button class="btn btn-ghost" data-act="hello">떠오르는 사람에게 안부 보내기</button>
           </div>
+          <section class="mapbox" aria-labelledby="mapTitle">
+            <h3 id="mapTitle">소속감 지도</h3>
+            <p class="small">사람들이 고른 실천 약속이 그 모양 그대로 놓이고, 서로 이어지는 지도예요. 옆으로 끌면 돌려 볼 수 있고, 모양을 누르면 어떤 힘인지 보여요.</p>
+            <canvas id="mapCanvas" role="img" aria-label="사람들이 고른 실천 약속이 종류별로 모여 이어진 지도"></canvas>
+            <div id="mapLegend"></div>
+            <button class="btn btn-primary" id="addMap" data-act="addMap">내 약속을 지도에 더하기</button>
+            <p class="map-done" id="mapDone" hidden>내 약속도 지도에 있어요.<br>'나'라고 적힌 모양이 내 약속이에요.</p>
+            <p class="small map-privacy">약속의 종류와 시각만 익명으로 저장돼요. 이름과 직접 쓴 문장은 저장되지 않아요.</p>
+          </section>
           <p class="closing">${esc(T.closing)}</p>
           <section class="author"><h3>${esc(T.author.title)}</h3>${authorLines}<p class="by">${esc(T.meta.author)}</p></section>
           <div class="foot">
             <button class="link-btn" data-act="backToCommit">약속 다시 고르기</button>
             <button class="link-btn" data-act="about">이 캠페인에 대해</button>
+            <a class="link-btn" href="/case">만든 과정 보기</a>
             <button class="link-btn" data-act="restart">처음부터 다시</button>
           </div>`,
         actions: '',
@@ -261,7 +313,7 @@
   function pledge() {
     if (S.commit === 'custom') return { text: S.custom.trim(), cap: '관계적 포용 역량', capLine: '관계적 포용 역량', note: T.customShapeNote };
     const c = T.commitments.find((x) => x.id === S.commit) || T.commitments[0];
-    return { text: c.text, cap: `${c.capacityKo} (${c.capacity})`, capLine: `${c.capacityKo} · ${c.capacity}`, note: c.shapeNote };
+    return { text: c.text, cardText: c.cardText, cap: `${c.capacityKo} (${c.capacity})`, capLine: `${c.capacityKo} · ${c.capacity}`, note: c.shapeNote };
   }
   const shapeFor = () => shape(S.commit === 'custom' ? 'ring' : S.commit);
 
@@ -270,7 +322,7 @@
   function filmTime(i) {
     const sc = T.film[i];
     if (reduceMotion) return 9000;
-    return 1800 + (sc.chat ? sc.chat.length * 1000 : 900) + sc.caption.length * 40;
+    return 1300 + (sc.chat ? sc.chat.length * 850 : 700) + sc.caption.length * 30;
   }
   function startFilmTimer() {
     clearTimeout(filmTimer);
@@ -285,7 +337,7 @@
   let RUN = 0;
   const CHAT = { chat1: runChat1, chat2: runChat2, chat3: runChat3 };
   const wait = (ms, id) => new Promise((res) => {
-    let left = reduceMotion ? ms * 0.4 : S.fast ? ms * 0.3 : ms;
+    let left = S.rfast ? ms * 0.12 : reduceMotion ? ms * 0.4 : S.fast ? ms * 0.3 : ms;
     const tick = () => {
       if (id !== RUN) return res(false);
       if (S.hold) return setTimeout(tick, 200);
@@ -297,16 +349,17 @@
 
   function renderChat(screen) {
     const viewer = screen === 'chat2'
-      ? `<span class="viewer one">${ONE}의 화면</span>`
+      ? `<span class="viewer one">${ONE}의 화면, 밤 11시</span>`
       : screen === 'chat3' ? '<span class="viewer me">다시, 그 순간</span>' : '<span class="viewer me">나의 화면</span>';
     panel.innerHTML = `<div class="room">
         <div class="room-head"><b>${esc(T.room.name)}<span>${T.room.count}</span></b>${viewer}</div>
-        <div class="chat-wrap"><div class="chat" id="chat" aria-live="polite"></div>
+        <div class="chat-wrap"><div class="chat" id="chat" aria-live="polite"><p class="date-div"><span>${esc(T.room.date)}</span></p></div>
           <button class="jump" id="jump" data-act="jump" hidden>${ICON.down}대화 이어 보기</button></div>
         <div class="composer" id="composer"></div>
       </div>`;
     actions.innerHTML = '';
     S.hold = false;
+    clock = T.room.start; tickN = 0;
     const c = chatEl();
     c.addEventListener('scroll', () => {
       const near = c.scrollHeight - c.scrollTop - c.clientHeight < 72;
@@ -345,7 +398,7 @@
     const C3 = T.chat3;
     const c = composer();
     c.innerHTML = `<p class="replies-label">${esc(C3.suggestLabel)}</p>
-      <div class="replies chips">${m.suggest.map((t) => `<button class="reply" data-act="suggest" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>
+      <div class="replies chips">${m.suggest.map((t) => `<button class="reply" data-act="suggest" data-v="${esc(t)}" aria-pressed="false">${esc(t)}</button>`).join('')}</div>
       <form class="inputbar live" id="liveForm"><label class="sr-only" for="liveInput">하린에게 보낼 말</label>
         <input id="liveInput" type="text" maxlength="60" placeholder="${esc(C3.placeholder)}" enterkeyhint="send" autocomplete="off">
         <button class="send" type="submit" id="liveSend" aria-label="보내기" disabled>${ICON.send}</button></form>`;
@@ -359,21 +412,43 @@
     const color = who === ONE && S.screen !== 'chat1' ? p.reveal : p.color;
     return { initial: p.initial, color, tint: p.tint };
   }
-  function appendMsg({ who, text, photo, side = 'them', focus = false }) {
+  let clock = T.room.start;
+  let tickN = 0;
+  const fmtTime = (m) => { const h = Math.floor(m / 60) % 24; const mm = String(m % 60).padStart(2, '0'); return `${h < 12 ? '오전' : '오후'} ${h % 12 || 12}:${mm}`; };
+  function startRead(el) {
+    const u = el.querySelector('.unread'); if (!u) return;
+    let n = T.room.count - 1;
+    const step = () => {
+      if (!u.isConnected) return;
+      n -= 1 + (Math.random() < 0.35 ? 1 : 0);
+      if (n <= 0) { u.remove(); return; }
+      u.textContent = n;
+      setTimeout(step, reduceMotion ? 120 : 380 + Math.random() * 650);
+    };
+    setTimeout(step, reduceMotion ? 120 : 600 + Math.random() * 500);
+  }
+  const photoBundle = (list, more) => `<div class="bubble photos">${list.map((k, i) => `<span class="ph ph${i}"${i === list.length - 1 && more ? ` data-more="+${more}"` : ''}>${PHOTO[k]}</span>`).join('')}</div>`;
+  function appendMsg({ who, text, photo, photos, more, side = 'them', focus = false }) {
     const c = chatEl(); if (!c) return null;
     const prev = lastMsg();
     const cont = prev && prev.classList.contains('msg') && prev.dataset.who === who && prev.dataset.side === side;
+    if (++tickN % 2 === 0) clock += 1;
+    const time = fmtTime(clock);
+    if (cont && prev.dataset.time === time) { const t = prev.querySelector('.meta time'); if (t) t.remove(); }
     const isYou = who === '당신';
     const el = document.createElement('div');
     el.className = `msg ${side}${cont ? ' cont' : ''}${who === ONE && S.screen !== 'chat1' ? ' one' : ''}${isYou ? ' you' : ''}${focus ? ' focus' : ''}`;
-    el.dataset.who = who; el.dataset.side = side;
+    el.dataset.who = who; el.dataset.side = side; el.dataset.time = time;
     const p = personOf(who);
-    const bubble = photo
-      ? `<div class="bubble photo">${PHOTO[photo]}</div>`
-      : `<div class="bubble"${side === 'them' ? ` style="background:${p.tint}"` : ''}>${esc(text)}</div>`;
-    if (side === 'mine') el.innerHTML = bubble;
-    else el.innerHTML = `<i class="av${isYou ? ' you' : ''}" style="background:${p.color}">${p.initial}</i><div><span class="name">${esc(who)}</span>${bubble}</div>`;
+    const body = photos ? photoBundle(photos, more)
+      : photo ? `<div class="bubble photo">${PHOTO[photo]}</div>`
+      : `<div class="bubble"${side === 'them' ? ` style="--tint:${p.tint}"` : ''}>${esc(text)}</div>`;
+    const meta = `<span class="meta">${side === 'mine' ? `<b class="unread">${T.room.count - 1}</b>` : ''}<time>${time}</time></span>`;
+    const row = side === 'mine' ? `<div class="row">${meta}${body}</div>` : `<div class="row">${body}${meta}</div>`;
+    if (side === 'mine') el.innerHTML = row;
+    else el.innerHTML = `<i class="av${isYou ? ' you' : ''}" style="background:${p.color}">${p.initial}</i><div><span class="name">${esc(who)}</span>${row}</div>`;
     c.appendChild(el);
+    if (side === 'mine') startRead(el);
     scrollChat();
     return el;
   }
@@ -400,10 +475,10 @@
   }
   async function other(st, id) {
     const done = showTyping(st.who);
-    const ms = st.photo ? 800 : 420 + Math.min(900, (st.text || '').length * 32);
+    const ms = st.photo || st.photos ? 700 : 320 + Math.min(800, (st.text || '').length * 25);
     const ok = await wait(ms, id); done();
     if (!ok) return false;
-    return appendMsg({ who: st.who, text: st.text, photo: st.photo, focus: st.focus }) || true;
+    return appendMsg({ who: st.who, text: st.text, photo: st.photo, photos: st.photos, more: st.more, focus: st.focus }) || true;
   }
   async function typeInput(text, id) {
     const box = $('#inputText'); if (!box) return false;
@@ -463,7 +538,7 @@
       }
       if (!(await other(st, id))) return;
       if (st.harin) { moveDist(0.06); field.set(inside(S.dist), { duration: 1600 }); }
-      if (!(await wait(620, id))) return;
+      if (!(await wait(480, id))) return;
     }
     if (answered() < 3) { moveDist(0.1); field.set(inside(S.dist), { duration: 1600 }); }
     endComposer(T.chat1End, '계속', 'toReveal');
@@ -475,7 +550,7 @@
       if (id !== RUN) return;
       if (st.thought) {
         appendThought(st.thought);
-        if (!(await wait(1900, id))) return;
+        if (!(await wait(1500, id))) return;
         continue;
       }
       if (st.me) {
@@ -489,7 +564,7 @@
           if (!(await wait(500, id))) return;
         }
         appendThought(a.harin ? st.reached : st.missed);
-        if (!(await wait(1900, id))) return;
+        if (!(await wait(1500, id))) return;
         continue;
       }
       if (st.end) {
@@ -506,7 +581,7 @@
         continue;
       }
       if (!(await other(st, id))) return;
-      if (!(await wait(560, id))) return;
+      if (!(await wait(450, id))) return;
     }
     endComposer('', '계속', 'toMirror');
   }
@@ -542,6 +617,60 @@
     endComposer('', '계속', 'toMessage');
   }
 
+
+  /* ---------- 밤으로 넘어가는 원형 전환: 하린의 원에서 퍼진다 ---------- */
+  function linkHarin() {
+    if (S.linked) return;
+    S.linked = true;
+    field.disableDrag();
+    field.set(together(), { duration: 1300, outer: 0.85, theta: 0 });
+    setTimeout(() => field.pokeAll(1), 1250);
+    setTimeout(() => { if (S.screen === 'message') go('message'); }, 1500);
+  }
+
+  /* ---------- 소속감 지도 ---------- */
+  const MAPKEY = 'tsbu-map-added';
+  const readAdded = () => { try { return JSON.parse(localStorage.getItem(MAPKEY) || 'null'); } catch (e) { return null; } };
+  const writeAdded = (v) => { try { localStorage.setItem(MAPKEY, JSON.stringify(v)); } catch (e) { /* 무시 */ } };
+  let graph = null;
+  async function initMap() {
+    const cv = $('#mapCanvas'); if (!cv || !window.TSBUMap) return;
+    graph = new window.TSBUMap.Graph(cv, { bg: '#F9F8FC' });
+    const added = readAdded();
+    const btn = $('#addMap');
+    if (added) markAdded();
+    const data = await window.TSBUMap.load();
+    S.mapOnline = !!data;
+    if (data) {
+      graph.setData(data, added && added.ts);
+      window.TSBUMap.legend($('#mapLegend'), data);
+    } else {
+      // 지도를 불러올 수 없으면(저장소 미연결·네트워크 문제) 깨진 화면 대신 구역을 감춰요.
+      const box = cv.closest('.mapbox'); if (box) box.hidden = true;
+    }
+  }
+  function markAdded() {
+    const btn = $('#addMap'); const done = $('#mapDone');
+    if (btn) btn.hidden = true;
+    if (done) done.hidden = false;
+  }
+  async function addToMap() {
+    const btn = $('#addMap'); if (!btn || btn.disabled) return;
+    const type = S.commit === 'custom' ? 'custom' : S.commit;
+    btn.disabled = true; btn.textContent = '더하는 중이에요…';
+    const res = await window.TSBUMap.add(type);
+    if (res && res.ok) {
+      writeAdded(res.mine);
+      if (graph) graph.setData(res, res.mine.ts);
+      window.TSBUMap.legend($('#mapLegend'), res);
+      markAdded();
+      toast('내 약속이 지도에 더해졌어요');
+    } else {
+      btn.disabled = false; btn.textContent = '내 약속을 지도에 더하기';
+      toast(res && res.error === 429 ? '잠시 뒤에 다시 눌러 주세요' : '지금은 지도에 더하지 못했어요');
+    }
+  }
+
   /* ---------- 화면 전환 ---------- */
   let swapTimer = null;
   function go(screen, { fade = true } = {}) {
@@ -551,6 +680,8 @@
     S.screen = screen;
     S.fast = false; S.hold = false;
     const isChat = !!CHAT[screen];
+    field.disableDrag();
+    document.body.classList.toggle('night', screen === 'reveal' || screen === 'chat2');
     setNote('');
     renderTop();
     stageFor(screen);
@@ -569,6 +700,7 @@
       panel.innerHTML = view.html;
       actions.innerHTML = view.actions;
       if (screen === 'film') startFilmTimer();
+      if (screen === 'result') initMap();
       if (fade) {
         const h = panel.querySelector('h1, h2, .chapter, .stat, .film-when');
         if (h && document.activeElement && document.activeElement !== document.body) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); }
@@ -612,6 +744,65 @@
     s.scrim.querySelector('[data-x="restart"]').addEventListener('click', () => { s.close(); restart(); });
     s.scrim.querySelector('[data-x="resume"]').addEventListener('click', () => { if (S.screen === 'film') startFilmTimer(); });
   }
+  /* ---------- 검수용 섹션 이동 ---------- */
+  // 하린에게 보낸 답장 수(n)에 맞춰 대화방 답을 채우고, 원의 거리를 대화방과 같은 규칙으로 계산해요.
+  function simulateAnswers(n) {
+    S.answers = {}; S.dist = 0.3;
+    let used = 0;
+    T.chat1.forEach((st) => {
+      if (st.choice) {
+        const harin = used < n;
+        const opt = harin ? st.options.find((o) => o.harin) : st.options.find((o) => !o.harin);
+        if (harin) used++;
+        S.answers[st.choice] = { text: opt.text, harin: !!opt.harin };
+        moveDist(opt.harin ? -0.22 : 0.2);
+      } else if (st.harin) moveDist(0.06);
+    });
+    if (answered() < 3) moveDist(0.1);
+  }
+  function openReview() {
+    const n0 = Object.keys(S.answers).length ? answered() : 0;
+    const items = [
+      ['intro', '처음 화면', ''], ['film', '배경 장면', ''],
+      ['chat1', '1. 대화방', '', 1], ['reveal', '반전', '모두에게 즐거운 밤이었을까요?'],
+      ['chat2', '2. 하린의 화면', '', 1], ['mirror', '거울', '답장을 받은 건 N개'],
+      ['chat3', '3. 다시, 그 순간', '놓친 순간 쓰기', 1], ['link', '하린의 원 잇기', '끌어서 잇는 단계'],
+      ['message', '메시지', '세 줄 메시지'], ['commit', '4. 내가 실천할 행동', '', 1],
+      ['result', '결과', '실천 카드, 소속감 지도'],
+    ];
+    const s = sheet(`<div class="review-sheet"><h2>섹션 바로 가기</h2>
+      <p class="small">검수용이에요. 주소에 ?review 를 붙였을 때만 보여요.</p>
+      <h3>하린에게 보낸 답장 수</h3>
+      <div class="seg" role="group" aria-label="하린에게 보낸 답장 수">${[0, 1, 2, 3].map((n) => `<button data-n="${n}" aria-pressed="${n === n0}">${n}개</button>`).join('')}</div>
+      <div class="jumps">${items.map(([id, t, sub, ch]) => `<button data-go="${id}" class="${ch ? 'ch' : ''}">${t}${sub ? `<small>${sub}</small>` : ''}</button>`).join('')}</div>
+      <label class="fast"><input type="checkbox" id="rfast" ${S.rfast ? 'checked' : ''}> 대화 아주 빠르게 보기</label>
+      <div class="btns"><button class="btn btn-ghost" data-close>닫기</button></div></div>`);
+    let n = n0;
+    const root = s.scrim;
+    const sync = () => {
+      root.querySelectorAll('.seg button').forEach((b) => b.setAttribute('aria-pressed', Number(b.dataset.n) === n));
+      const c3 = root.querySelector('[data-go="chat3"]');
+      c3.disabled = n === 3;
+      c3.querySelector('small').textContent = n === 3 ? '세 번 모두 답하면 건너뛰어요' : `놓친 순간 ${3 - n}개 쓰기`;
+    };
+    sync();
+    root.querySelectorAll('.seg button').forEach((b) => b.addEventListener('click', () => { n = Number(b.dataset.n); sync(); }));
+    root.querySelector('#rfast').addEventListener('change', (e) => { S.rfast = e.target.checked; });
+    root.querySelectorAll('[data-go]').forEach((b) => b.addEventListener('click', () => {
+      const to = b.dataset.go;
+      s.close();
+      simulateAnswers(n);
+      clearTimeout(filmTimer);
+      if (to === 'intro') { restart(); return; }
+      if (to === 'film') { S.filmIdx = 0; go('film'); return; }
+      if (to === 'chat1') { S.answers = {}; S.dist = 0.3; go('chat1'); return; }
+      if (to === 'link') { S.linked = false; go('message'); return; }
+      if (to === 'message') { S.linked = true; go('message'); return; }
+      if (to === 'result' && !S.commit) S.commit = 'look';
+      go(to);
+    }));
+  }
+
   function openAbout() {
     sheet(`<h2>이 캠페인에 대해</h2>
       <p>THE SPACE BETWEEN US는 단톡방으로 이어진 가족, 친구, 동료처럼 가까운 관계 안에서 생기는 ‘보이지 않는 소외’를 다루는 인터랙티브 소셜 캠페인이에요.</p>
@@ -621,12 +812,13 @@
       <h3>지키는 원칙</h3>
       <ul>
         <li>정답을 맞히거나 공감 능력을 진단하는 체험이 아니에요.</li>
-        <li>고른 답장과 직접 쓴 문장은 저장하거나 보내지 않아요. 페이지 방문 수만 익명으로 집계해요.</li>
+        <li>고른 답장과 직접 쓴 문장은 저장하거나 보내지 않아요. 페이지 방문 수는 익명으로 집계해요.</li>
+        <li>'소속감 지도'에 더하기를 누른 경우에만 약속의 종류와 시각이 익명으로 저장돼요.</li>
         <li>모든 소외 경험을 트라우마로 보지 않아요. 다만 소외가 쌓이면 마음을 표현하고 도움을 청하기 어려워질 수 있다는 점에 주목했어요.</li>
         <li>등장인물과 대화는 실제 경험에서 출발해 누구도 특정되지 않도록 각색한 가상의 이야기예요.</li>
       </ul>
       <p class="small" style="margin-top:18px">${esc(T.meta.credit)}<br>${esc(T.meta.author)}, 2026</p>
-      <div class="btns"><button class="btn btn-ghost" data-close>닫기</button></div>`);
+      <div class="btns"><a class="btn btn-primary" href="/case">만든 과정 자세히 보기</a><button class="btn btn-ghost" data-close>닫기</button></div>`);
   }
   function openHello() {
     let pick = 0;
@@ -653,7 +845,7 @@
     const url = location.host || 'the-space-between-us-lilac.vercel.app';
     const s = sheet(`<h2>나의 실천 카드</h2><p class="small">만드는 중이에요…</p>`);
     let card;
-    try { card = await window.TSBUShare.makeCard({ pledge: p.text, capacity: p.capLine, url, scene: shapeFor() }); }
+    try { card = await window.TSBUShare.makeCard({ pledge: p.cardText || p.text, capacity: p.capLine, url, scene: shapeFor() }); }
     catch (e) {
       s.scrim.querySelector('.sheet').innerHTML = `<h2>카드를 만들지 못했어요.</h2><p>다른 브라우저에서 다시 시도하거나, 약속 복사하기를 이용해 주세요.</p><div class="btns"><button class="btn btn-ghost" data-close>닫기</button></div>`;
       return;
@@ -689,7 +881,7 @@
     }
   }
   function restart() {
-    Object.assign(S, { answers: {}, dist: 0.3, commit: null, custom: '', filmIdx: 0 });
+    Object.assign(S, { answers: {}, dist: 0.3, commit: null, custom: '', filmIdx: 0, linked: false });
     go('intro');
   }
 
@@ -712,9 +904,11 @@
       case 'toChat1': S.answers = {}; S.dist = 0.3; go('chat1'); break;
       case 'reply': if (S.pending) { const p = S.pending; S.pending = null; p(b.dataset.i); } break;
       case 'suggest': {
+        // 추천 문장은 입력칸에 채우기만 하고 키보드는 띄우지 않는다
         const inp = $('#liveInput'); if (!inp) break;
+        if (document.activeElement === inp) inp.blur();
         inp.value = b.dataset.v; $('#liveSend').disabled = false;
-        inp.focus({ preventScroll: true });
+        composer().querySelectorAll('[data-act="suggest"]').forEach((x) => x.setAttribute('aria-pressed', x === b));
         break;
       }
       case 'jump': S.hold = false; scrollChat(true); $('#jump').hidden = true; break;
@@ -722,7 +916,7 @@
       case 'toChat2': go('chat2'); break;
       case 'toMirror': go('mirror'); break;
       case 'toChat3': go('chat3'); break;
-      case 'toMessage': go('message'); break;
+      case 'toMessage': S.linked = false; go('message'); break;
       case 'toCommit': go('commit'); break;
       case 'commit':
         S.commit = b.dataset.v;
@@ -734,6 +928,8 @@
         break;
       case 'toResult': track('/complete'); go('result'); break;
       case 'backToCommit': go('commit'); break;
+      case 'linkNow': linkHarin(); break;
+      case 'addMap': addToMap(); break;
       case 'card': openCard(); break;
       case 'copy': {
         const p = pledge();
@@ -751,6 +947,7 @@
       case 'restart': restart(); break;
       case 'pause': openPause(); break;
       case 'about': openAbout(); break;
+      case 'review': openReview(); break;
     }
   });
   document.addEventListener('submit', (e) => {
