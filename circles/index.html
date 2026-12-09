@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>나의 원 지도 | THE SPACE BETWEEN US</title>
+  <meta name="description" content="내가 속한 공동체들 안에서, 지금 나는 어디쯤 있을까요? 원을 끌어 내 자리를 그려 보고, 일주일 동안 작은 약속을 이어 가요.">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/assets/css/pretendard.css">
+  <link rel="stylesheet" href="/assets/css/hahmlet.css">
+  <style>
+    :root {
+      --paper: #F4F3F9; --mist: #E4E6F5; --blue: #7E98CC; --violet: #7B5CC0; --violet-ink: #6A4DB0;
+      --ink: #263057; --ink-2: #59607F; --line: rgba(38, 48, 87, .14); --card: rgba(255, 255, 255, .62);
+      --serif: 'Hahmlet Variable', serif; --sans: 'Pretendard Variable', Pretendard, sans-serif;
+      --ease: cubic-bezier(.22, .8, .24, 1);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); word-break: keep-all; -webkit-font-smoothing: antialiased; }
+    h1, h2, h3, p { margin: 0; }
+    button { font: inherit; color: inherit; }
+    .wrap { max-width: 560px; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top)) 22px calc(180px + env(safe-area-inset-bottom)); min-height: 100svh; }
+    @media (min-width: 900px) { .wrap { max-width: 980px; padding-left: 40px; padding-right: 40px; } }
+    .top { display: flex; justify-content: space-between; align-items: center; min-height: 40px; margin-bottom: 18px; }
+    .wm { font-weight: 800; font-size: 12.5px; letter-spacing: .04em; text-decoration: none; color: var(--ink); }
+    .ghost-btn { border: 0; background: none; font-size: 13.5px; color: var(--ink-2); padding: 8px 4px; cursor: pointer; }
+    .steps { display: flex; gap: 5px; margin-bottom: 22px; }
+    .steps i { flex: 1; height: 3px; border-radius: 2px; background: var(--line); }
+    .steps i.on { background: var(--ink); }
+    .eyebrow { font-size: 13px; font-weight: 700; color: var(--violet-ink); margin-bottom: 10px; }
+    .title { font-family: var(--serif); font-weight: 500; font-size: clamp(26px, 6.6vw, 40px); line-height: 1.32; letter-spacing: -.01em; white-space: pre-line; }
+    .lede { font-size: 16px; line-height: 1.7; color: var(--ink-2); margin-top: 12px; }
+    .small { font-size: 13.5px; line-height: 1.6; color: var(--ink-2); }
+    .view { animation: in .35s var(--ease); }
+    @keyframes in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    @media (prefers-reduced-motion: reduce) { .view { animation: none; } }
+
+    /* 하단 고정 버튼 */
+    .bar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; padding: 14px 22px calc(16px + env(safe-area-inset-bottom)); background: linear-gradient(rgba(244, 243, 249, 0), var(--paper) 30%); }
+    .bar .in { max-width: 560px; margin: 0 auto; display: grid; gap: 8px; }
+    @media (min-width: 900px) { .bar .in { max-width: 980px; padding: 0 18px; } }
+    .btn { display: flex; align-items: center; justify-content: center; min-height: 54px; border-radius: 999px; border: 0; background: var(--ink); color: var(--paper); font-weight: 700; font-size: 16px; cursor: pointer; text-decoration: none; }
+    .btn:disabled { opacity: .35; cursor: default; }
+    .btn.line { background: transparent; color: var(--ink); border: 1px solid rgba(38, 48, 87, .3); }
+    .btn.sm { min-height: 44px; font-size: 14.5px; }
+
+    /* 인트로 */
+    .hero-svg { width: min(100%, 360px); display: block; margin: 8px auto 6px; }
+    .points { list-style: none; padding: 0; margin: 22px 0 0; display: grid; gap: 10px; }
+    .points li { font-size: 14.5px; line-height: 1.6; color: var(--ink-2); padding-left: 16px; position: relative; }
+    .points li::before { content: ''; position: absolute; left: 0; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: var(--blue); }
+
+    /* 공동체 고르기 */
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+    .chip { border: 1px solid var(--line); background: var(--card); border-radius: 999px; padding: 11px 16px; font-size: 15px; cursor: pointer; }
+    .chip[aria-pressed='true'] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+    .addrow { display: flex; gap: 8px; margin-top: 14px; }
+    .addrow input { flex: 1; min-width: 0; min-height: 46px; border-radius: 14px; border: 1px solid var(--line); background: #fff; padding: 0 14px; font: inherit; font-size: 15px; color: var(--ink); }
+    .addrow button { min-width: 72px; border-radius: 14px; border: 1px solid var(--line); background: var(--mist); font-weight: 700; cursor: pointer; }
+
+    /* 원 안에 나 놓기 */
+    .place { display: grid; gap: 18px; margin-top: 10px; }
+    @media (min-width: 900px) { .place { grid-template-columns: 1fr 1fr; align-items: center; gap: 40px; } }
+    .field { width: 100%; max-width: 420px; aspect-ratio: 1; margin: 0 auto; display: block; touch-action: none; user-select: none; -webkit-user-select: none; }
+    .field.still { touch-action: auto; }
+    .field .outer { fill: rgba(255, 255, 255, .55); stroke: var(--blue); stroke-width: 1.2; }
+    .field .zone { fill: none; stroke: var(--blue); stroke-width: 1; stroke-dasharray: 2 6; opacity: .45; }
+    .field .mem { fill: var(--blue); }
+    .field .link { stroke: var(--blue); stroke-width: 1.6; stroke-linecap: round; opacity: .8; }
+    .field .tie { stroke: var(--violet); stroke-width: 1.8; stroke-linecap: round; stroke-dasharray: 2 5; }
+    .field .me { fill: var(--ink); cursor: grab; }
+    .field .me-ring { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+    .field .wish { fill: none; stroke: var(--violet); stroke-width: 2; stroke-dasharray: 3 4; cursor: grab; }
+    .field .past { fill: none; stroke: var(--ink-2); stroke-width: 1.4; stroke-dasharray: 2 3; opacity: .7; }
+    .field text { font-family: var(--sans); font-size: 12px; font-weight: 700; fill: var(--ink); paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; }
+    .field text.w { fill: var(--violet-ink); }
+    .readout { text-align: center; margin-top: -4px; font-size: 15px; font-weight: 700; min-height: 22px; }
+    .readout span { color: var(--ink-2); font-weight: 500; }
+    .toggle { display: flex; gap: 10px; align-items: center; font-size: 14.5px; cursor: pointer; margin-top: 4px; }
+    .toggle input { width: 20px; height: 20px; accent-color: var(--violet); }
+    .feel-q { font-size: 14.5px; font-weight: 700; margin: 18px 0 8px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 7px; }
+    .tags .chip { padding: 9px 13px; font-size: 14px; }
+    textarea { width: 100%; min-height: 76px; margin-top: 12px; border-radius: 14px; border: 1px solid var(--line); background: #fff; padding: 12px 14px; font: inherit; font-size: 14.5px; line-height: 1.55; color: var(--ink); resize: vertical; }
+
+    /* 나의 원 지도 */
+    .maps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-top: 22px; }
+    @media (min-width: 900px) { .maps { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; } }
+    .mc { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 12px 12px 14px; cursor: pointer; text-align: left; }
+    .mc svg { width: 100%; aspect-ratio: 1; display: block; pointer-events: none; }
+    .mc b { display: block; font-size: 15px; margin-top: 4px; }
+    .mc span { font-size: 12.5px; color: var(--ink-2); }
+    .mc.focus { border-color: var(--violet); box-shadow: 0 0 0 2px rgba(123, 92, 192, .18); }
+    .insight { margin-top: 22px; background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 18px 18px 16px; }
+    .insight h3 { font-size: 14px; color: var(--violet-ink); margin-bottom: 8px; }
+    .insight p { font-size: 15.5px; line-height: 1.65; }
+    .insight p + p { margin-top: 8px; }
+    .qs { list-style: none; padding: 0; margin: 14px 0 0; display: grid; gap: 8px; }
+    .qs li { font-family: var(--serif); font-size: 16.5px; line-height: 1.55; padding: 12px 14px; border-radius: 14px; background: var(--paper); }
+    .care { margin-top: 14px; font-size: 13.5px; line-height: 1.6; color: var(--ink-2); }
+
+    /* 약속 고르기 */
+    .opts { display: grid; gap: 10px; margin-top: 18px; }
+    @media (min-width: 900px) { .opts { grid-template-columns: 1fr 1fr; } }
+    .opt { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: center; text-align: left; border: 1px solid var(--line); background: var(--card); border-radius: 18px; padding: 14px; cursor: pointer; }
+    .opt svg { width: 40px; height: 40px; }
+    .opt b { display: block; font-size: 15.5px; }
+    .opt small { display: block; font-size: 12.5px; color: var(--ink-2); margin-top: 2px; }
+    .opt[aria-pressed='true'] { border-color: var(--ink); box-shadow: 0 0 0 2px rgba(38, 48, 87, .16); background: #fff; }
+    .seg { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+    /* 일주일 */
+    .week { display: grid; gap: 10px; margin-top: 18px; }
+    .day { display: grid; grid-template-columns: 44px 1fr auto; gap: 12px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 12px 14px; }
+    .day .n { font-size: 12px; font-weight: 700; color: var(--ink-2); text-align: center; line-height: 1.2; }
+    .day .n b { display: block; font-size: 18px; color: var(--ink); }
+    .day p { font-size: 15px; line-height: 1.5; }
+    .day .st { font-size: 12.5px; color: var(--ink-2); }
+    .day.today { background: #fff; border-color: var(--ink); }
+    .day.done { opacity: .72; }
+    .day.done .n b { color: var(--violet); }
+    .day.lock p { color: var(--ink-2); }
+    .check { min-width: 74px; min-height: 40px; border-radius: 999px; border: 1px solid rgba(38, 48, 87, .3); background: transparent; font-weight: 700; font-size: 13.5px; cursor: pointer; }
+    .check.on { background: var(--violet); border-color: var(--violet); color: #fff; }
+    .check:disabled { opacity: .35; cursor: default; }
+    .track { display: grid; gap: 16px; margin-top: 8px; }
+    @media (min-width: 900px) { .track { grid-template-columns: 380px 1fr; align-items: start; gap: 40px; } .track .field { position: sticky; top: 20px; } }
+    .prog { display: flex; align-items: baseline; gap: 8px; margin-top: 6px; font-size: 14px; color: var(--ink-2); }
+    .prog b { font-size: 22px; color: var(--ink); }
+    .row-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .row-btns .btn { flex: 1; min-width: 150px; }
+
+    .home-card { margin-top: 22px; background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 16px 18px; display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; }
+    .home-card b { display: block; font-size: 15.5px; }
+    .home-card span { font-size: 13px; color: var(--ink-2); }
+    .lab { position: fixed; right: 12px; top: calc(52px + env(safe-area-inset-top)); z-index: 30; display: flex; gap: 6px; }
+    .lab button { font-size: 12px; font-weight: 700; padding: 7px 11px; border-radius: 999px; border: 1px dashed var(--violet-ink); background: var(--paper); color: var(--violet-ink); cursor: pointer; }
+    .toast { position: fixed; left: 50%; bottom: calc(100px + env(safe-area-inset-bottom)); transform: translate(-50%, 10px); background: var(--ink); color: var(--paper); padding: 11px 18px; border-radius: 999px; font-size: 14px; opacity: 0; transition: opacity .25s, transform .25s; z-index: 40; pointer-events: none; white-space: nowrap; }
+    .toast.on { opacity: 1; transform: translate(-50%, 0); }
+    :focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top"><a class="wm" href="/">THE SPACE BETWEEN US</a><button class="ghost-btn" id="homeBtn" hidden>나의 원 지도</button></header>
+  <main id="view" aria-live="polite"></main>
+</div>
+<div class="bar" id="bar"><div class="in" id="barIn"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="/assets/js/field.js"></script>
+<script src="/assets/js/map.js"></script>
+<script>
+(() => {
+  /* ---------- 저장: 이 기기에만 ---------- */
+  const KEY = 'tsbu-circles-v1';
+  const DAY = 86400000;
+  const LAB = (() => { try { const q = new URLSearchParams(location.search); if (q.has('review')) sessionStorage.setItem('tsbu-review', q.get('review') === '0' ? '' : '1'); return sessionStorage.getItem('tsbu-review') === '1'; } catch (e) { return false; } })();
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } };
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(D)); } catch (e) { /* 저장이 막힌 브라우저에서도 화면은 계속 */ } };
+  let D = load() || { comms: [], plan: null, offset: 0 };
+  const now = () => Date.now() + (D.offset || 0) * DAY;
+
+  /* ---------- 원 그림 ---------- */
+  const C = 180, R = 118, MR = 30;
+  const NS = 'http://www.w3.org/2000/svg';
+  const memPos = (k = 4) => Array.from({ length: k }, (_, i) => { const a = -Math.PI / 2 + (i / k) * Math.PI * 2 + 0.3; return [C + Math.cos(a) * MR, C + Math.sin(a) * MR]; });
+  const MEMS = memPos();
+  const dist = (p) => Math.hypot(p[0] - C, p[1] - C) / R;
+  function zone(n) {
+    if (n < 0.45) return { k: 'in', t: '함께 있어요', d: '무리 안쪽에 있어요' };
+    if (n < 0.85) return { k: 'mid', t: '조금 떨어져 있어요', d: '원 안이지만 가운데와는 거리가 있어요' };
+    if (n <= 1.06) return { k: 'edge', t: '경계에 있어요', d: '원의 가장자리, 안과 밖 사이에 있어요' };
+    return { k: 'out', t: '바깥에 있어요', d: '원 밖에 나를 놓았어요' };
+  }
+  function svgField({ me, wish, past, ties = 0, labels = true, small = false, still = false }) {
+    const links = [[0, 1], [1, 2], [2, 3], [3, 0]].map(([a, b]) => `<line class="link" x1="${MEMS[a][0]}" y1="${MEMS[a][1]}" x2="${MEMS[b][0]}" y2="${MEMS[b][1]}"/>`).join('');
+    const tieLines = me ? Array.from({ length: Math.min(ties, 7) }, (_, i) => { const m = MEMS[i % 4]; return `<line class="tie" x1="${me[0]}" y1="${me[1]}" x2="${m[0]}" y2="${m[1]}" opacity="${0.45 + 0.08 * i}"/>`; }).join('') : '';
+    const mems = MEMS.map(([x, y]) => `<circle class="mem" cx="${x}" cy="${y}" r="11"/>`).join('');
+    const pastEl = past ? `<circle class="past" cx="${past[0]}" cy="${past[1]}" r="12"/>${labels ? `<text x="${past[0]}" y="${past[1] - 22}" text-anchor="middle" style="fill:var(--ink-2)">지난번</text>` : ''}` : '';
+    const at = (p, dy = 0) => (p ? `cx="${p[0]}" cy="${p[1] + dy}"` : `cx="${C}" cy="${C}" style="display:none"`);
+    const tat = (p, dy) => (p ? `x="${p[0]}" y="${p[1] + dy}"` : `x="${C}" y="${C}" style="display:none"`);
+    const wishEl = `<circle class="wish" data-h="wish" data-k="wish" ${at(wish)} r="16"/>${labels ? `<text class="w" data-k="wish" data-dy="-24" ${tat(wish, -24)} text-anchor="middle">바라는 자리</text>` : ''}`;
+    const meEl = `<circle class="me-ring" data-k="me" ${at(me)} r="19"/><circle class="me" data-h="me" data-k="me" ${at(me)} r="12.5"/>${labels ? `<text data-k="me" data-dy="36" ${tat(me, 36)} text-anchor="middle">나</text>` : ''}`;
+    return `<svg class="field${small || still ? ' still' : ''}" viewBox="0 0 360 360" ${small ? 'aria-hidden="true"' : 'role="img"'}><circle class="outer" cx="${C}" cy="${C}" r="${R}"/><circle class="zone" cx="${C}" cy="${C}" r="${R * 0.45}"/>${links}${tieLines}${mems}${pastEl}${wishEl}${meEl}</svg>`;
+  }
+  function setPos(svg, k, p) {
+    svg.querySelectorAll(`[data-k="${k}"]`).forEach((el) => {
+      if (!p) { el.style.display = 'none'; return; }
+      el.style.display = '';
+      if (el.tagName.toLowerCase() === 'text') { el.setAttribute('x', p[0]); el.setAttribute('y', p[1] + Number(el.dataset.dy || 0)); }
+      else { el.setAttribute('cx', p[0]); el.setAttribute('cy', p[1]); }
+    });
+  }
+  function svgPoint(svg, e) {
+    const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+    return [Math.max(14, Math.min(346, p.x)), Math.max(14, Math.min(346, p.y))];
+  }
+
+  /* ---------- 약속과 하루 한 걸음 ---------- */
+  const PLANS = {
+    look: ['단톡방에서 답이 없던 말 하나를 찾아보기', '그 말에 짧게라도 답하기', '나만 알던 소식이나 정보를 하나 나누기', '대화에 늦게 들어온 사람에게 흐름 알려 주기', '무언가 정할 때 못 본 사람이 있는지 확인하기', '조용했던 사람의 말을 다시 꺼내 이어 주기', '흘려보낸 말이 줄었는지 돌아보기'],
+    feel: ['요즘 말수가 줄어든 사람 한 명 떠올리기', '그 사람에게 가벼운 안부 한 줄 보내기', '답이 오면 고치려 하지 말고 들어 주기', '괜찮아 보이는 사람에게도 한 번 묻기', '내 마음도 한 줄 솔직하게 나누기', '고마웠던 사람에게 고맙다고 말하기', '이번 주에 먼저 건넨 안부를 세어 보기'],
+    ask: ['누군가에 대해 짐작한 것 하나를 떠올려 보기', '그 짐작을 직접 물어보기', '대답을 끝까지 듣고 되짚어 말하기', '‘당연히 안 되겠지’ 하고 빼 둔 사람에게 물어보기', '내 짐작이 틀렸던 순간 떠올리기', '의견이 갈릴 때 “너는 어떻게 생각해?” 먼저 묻기', '직접 물어서 달라진 것 돌아보기'],
+    offer: ['다음 약속을 정할 때 모두의 일정부터 묻기', '선택지를 두세 개 만들어 고를 수 있게 하기', '못 오는 사람과 다음 기회를 함께 정하기', '참여하는 방법을 여러 가지로 열어 두기', '정해진 일을 놓친 사람에게 결과 나누기', '한 사람의 의견도 반영해 보기', '함께한 사람이 늘었는지 돌아보기'],
+  };
+  const PRESET = ['가족', '친구', '회사·팀', '학교·대학원', '동아리·모임'];
+  const FEELS = ['편하게 말할 수 있어요', '주로 듣는 편이에요', '챙기는 쪽이에요', '잘 모르겠어요', '혼자인 느낌이 들 때가 있어요'];
+
+  /* ---------- 화면 공통 ---------- */
+  const $ = (s, r = document) => r.querySelector(s);
+  const view = $('#view'), barIn = $('#barIn');
+  let draft = null, placeIdx = 0, focusId = null, pick = null;
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const bat = (w) => { const ch = String(w).trim().slice(-1); const code = ch.charCodeAt(0); return code >= 0xAC00 && code <= 0xD7A3 ? (code - 0xAC00) % 28 !== 0 : /[0-9a-z]$/i.test(ch) ? false : true; };
+  const ida = (w) => (bat(w) ? '이에요' : '예요');
+  const wa = (w) => (bat(w) ? '과' : '와');
+  const fmt = (ts) => { const d = new Date(ts); return `${d.getMonth() + 1}월 ${d.getDate()}일`; };
+  function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove('on'), 1900); }
+  function render(html, bar = '', steps = null) {
+    view.innerHTML = `<div class="view">${steps ? `<div class="steps">${steps.map((on) => `<i class="${on ? 'on' : ''}"></i>`).join('')}</div>` : ''}${html}</div>`;
+    barIn.innerHTML = bar;
+    $('#bar').hidden = !bar;
+    $('#homeBtn').hidden = !D.comms.length || screen === 'home';
+    window.scrollTo(0, 0);
+    labBar();
+  }
+  let screen = 'intro';
+  function go(s, arg) { screen = s; ({ intro, pickComms, place, home, planPick, track, replace }[s])(arg); }
+
+  /* ---------- 1. 들어가며 ---------- */
+  function intro() {
+    const demo = svgField({ me: [C + R * 0.72, C + R * 0.55], wish: [C + R * 0.28, C + R * 0.2], labels: true, small: true });
+    render(`
+      <p class="eyebrow">나의 원 지도</p>
+      <h1 class="title">내가 속한 공동체들 안에서,\n지금 나는 어디쯤 있을까요?</h1>
+      <div class="hero-svg">${demo}</div>
+      <p class="lede">평소엔 어렴풋하게만 느끼던 거리를, 원 위에 직접 놓아 보는 시간이에요. 정답도 점수도 없어요.</p>
+      <ul class="points">
+        <li>가족, 친구, 회사처럼 내가 속한 공동체를 고르고</li>
+        <li>그 원 안에서 지금의 나를, 원한다면 바라는 자리도 끌어 놓아요</li>
+        <li>한 공동체를 골라 일주일 동안 작은 약속을 이어 가고, 다시 그려 봐요</li>
+      </ul>
+      <p class="small" style="margin-top:18px">이 지도는 이 기기에만 저장돼요. 이름이나 내용은 어디에도 보내지 않아요.</p>`,
+      `<button class="btn" id="go">내 원 그려 보기</button>`);
+    $('#go').onclick = () => { draft = { sel: D.comms.map((c) => c.name) }; go('pickComms'); };
+  }
+
+  /* ---------- 2. 공동체 고르기 ---------- */
+  function pickComms() {
+    const all = [...new Set([...PRESET, ...draft.sel])];
+    render(`
+      <p class="eyebrow">1 / 3 · 공동체 고르기</p>
+      <h2 class="title">요즘 내가 속해 있는\n공동체를 골라 주세요.</h2>
+      <p class="lede">단톡방이 있는 곳이면 좋아요. 최대 다섯 곳까지.</p>
+      <div class="chips" id="chips">${all.map((n) => `<button class="chip" aria-pressed="${draft.sel.includes(n)}" data-n="${esc(n)}">${esc(n)}</button>`).join('')}</div>
+      <div class="addrow"><input id="custom" maxlength="14" placeholder="직접 쓰기 (예: 독서 모임)" aria-label="공동체 이름 직접 쓰기"><button id="add">더하기</button></div>
+      <p class="small" style="margin-top:12px">구체적인 이름 대신 ‘팀’, ‘고등학교 친구’처럼 써도 돼요.</p>`,
+      `<button class="btn" id="next" ${draft.sel.length ? '' : 'disabled'}>${draft.sel.length ? `${draft.sel.length}곳 그려 보기` : '한 곳 이상 골라 주세요'}</button>`,
+      [1, 0, 0]);
+    $('#chips').onclick = (e) => {
+      const b = e.target.closest('.chip'); if (!b) return;
+      const n = b.dataset.n; const i = draft.sel.indexOf(n);
+      if (i > -1) draft.sel.splice(i, 1); else if (draft.sel.length < 5) draft.sel.push(n); else toast('다섯 곳까지 고를 수 있어요');
+      pickComms();
+    };
+    const addCustom = () => { const v = $('#custom').value.trim(); if (!v) return; if (!draft.sel.includes(v)) { if (draft.sel.length >= 5) { toast('다섯 곳까지 고를 수 있어요'); return; } draft.sel.push(v); } pickComms(); };
+    $('#add').onclick = addCustom;
+    $('#custom').onkeydown = (e) => { if (e.key === 'Enter') addCustom(); };
+    $('#next').onclick = () => {
+      const keep = D.comms.filter((c) => draft.sel.includes(c.name));
+      draft.sel.forEach((n) => { if (!keep.find((c) => c.name === n)) keep.push({ id: 'c' + Math.random().toString(36).slice(2, 8), name: n, me: null, wish: null, feels: [], note: '', hist: [] }); });
+      D.comms = draft.sel.map((n) => keep.find((c) => c.name === n));
+      save(); placeIdx = 0; go('place');
+    };
+  }
+
+  /* ---------- 3. 원 안에 나 놓기 ---------- */
+  function bindDrag(svg, c, onMove) {
+    let h = null;
+    svg.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      const p = svgPoint(svg, e);
+      const t = e.target.dataset && e.target.dataset.h;
+      h = (t === 'wish' && c.wishOn) ? 'wish' : t === 'me' ? 'me' : (c.wishOn && c.wish && Math.hypot(p[0] - c.wish[0], p[1] - c.wish[1]) < 26 ? 'wish' : 'me');
+      if (h === 'me') c.me = p; else c.wish = p;
+      svg.setPointerCapture(e.pointerId); onMove(true);
+    });
+    svg.addEventListener('pointermove', (e) => { if (!h) return; const p = svgPoint(svg, e); if (h === 'me') c.me = p; else c.wish = p; onMove(false); });
+    const end = () => { if (h) { h = null; onMove(false, true); } };
+    svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+  }
+  function place() {
+    const c = D.comms[placeIdx];
+    if (!c) { go('home'); return; }
+    const tmp = { me: c.me ? [...c.me] : null, wish: c.wish ? [...c.wish] : null, wishOn: !!c.wish, feels: [...c.feels], note: c.note };
+    const total = D.comms.length;
+    const html = `
+      <p class="eyebrow">2 / 3 · 내 자리 놓기${total > 1 ? ` (${placeIdx + 1}/${total})` : ""}</p>
+      <h2 class="title">‘${esc(c.name)}’ 안에서\n지금 나는 어디쯤 있나요?</h2>
+      <div class="place">
+        <div><div id="fwrap"></div><p class="readout" id="readout"></p></div>
+        <div>
+          <p class="small" id="howto">원 안이나 밖, 지금 느끼는 자리를 눌러 ‘나’를 놓아 보세요. 끌어서 옮길 수 있어요.</p>
+          <label class="toggle" style="margin-top:14px"><input type="checkbox" id="wishOn" ${tmp.wishOn ? 'checked' : ''}> 바라는 자리도 표시하기</label>
+          <p class="feel-q">요즘 이 공동체에서 나는… <span class="small" style="font-weight:400">(골라도, 안 골라도 돼요)</span></p>
+          <div class="tags" id="tags">${FEELS.map((f) => `<button class="chip" aria-pressed="${tmp.feels.includes(f)}" data-f="${f}">${f}</button>`).join('')}</div>
+          <textarea id="note" maxlength="200" placeholder="떠오르는 장면이 있다면 한 줄 적어 두어도 좋아요. 이 기기에만 남아요.">${esc(tmp.note || '')}</textarea>
+        </div>
+      </div>`;
+    render(html, `<button class="btn" id="next" ${tmp.me ? '' : 'disabled'}>${placeIdx + 1 < total ? '다음 공동체' : '나의 원 지도 보기'}</button>${placeIdx > 0 ? '<button class="btn line sm" id="prev">이전 공동체</button>' : ''}`, [1, 1, 0]);
+    const paint = () => {
+      $('#fwrap').innerHTML = svgField({ me: tmp.me, wish: tmp.wishOn ? tmp.wish : null, past: c.hist.length ? c.hist[c.hist.length - 1].me : null });
+      bindDrag($('#fwrap svg'), tmp, () => draw());
+      draw();
+    };
+    const draw = () => {
+      const svg = $('#fwrap svg');
+      setPos(svg, 'me', tmp.me); setPos(svg, 'wish', tmp.wishOn ? tmp.wish : null);
+      const z = tmp.me ? zone(dist(tmp.me)) : null;
+      let txt = z ? `${z.t} <span>· ${z.d}</span>` : '<span>아직 나를 놓지 않았어요</span>';
+      if (z && tmp.wishOn && tmp.wish) { const g = dist(tmp.me) - dist(tmp.wish); if (g > 0.15) txt += `<br><span>바라는 자리는 지금보다 안쪽이에요</span>`; else if (g < -0.15) txt += `<br><span>바라는 자리는 지금보다 바깥이에요. 그것도 괜찮아요</span>`; else txt += `<br><span>지금 자리와 바라는 자리가 가까워요</span>`; }
+      $('#readout').innerHTML = txt;
+      $('#next').disabled = !tmp.me;
+    };
+    paint();
+    $('#wishOn').onchange = (e) => { tmp.wishOn = e.target.checked; if (tmp.wishOn && !tmp.wish) tmp.wish = [C - R * 0.2, C - R * 0.62]; paint(); };
+    $('#tags').onclick = (e) => { const b = e.target.closest('.chip'); if (!b) return; const f = b.dataset.f; const i = tmp.feels.indexOf(f); if (i > -1) tmp.feels.splice(i, 1); else tmp.feels.push(f); b.setAttribute('aria-pressed', i < 0); };
+    const commit = () => {
+      c.me = tmp.me; c.wish = tmp.wishOn ? tmp.wish : null; c.feels = tmp.feels; c.note = $('#note').value.trim();
+      const last = c.hist[c.hist.length - 1];
+      if (!last || Math.hypot(last.me[0] - c.me[0], last.me[1] - c.me[1]) > 1 || now() - last.ts > DAY / 2) c.hist.push({ ts: now(), me: [...c.me] });
+      else last.me = [...c.me];
+      save();
+    };
+    $('#next').onclick = () => { commit(); placeIdx++; if (placeIdx < total) go('place'); else go('home'); };
+    const prev = $('#prev'); if (prev) prev.onclick = () => { commit(); placeIdx--; go('place'); };
+  }
+
+  /* ---------- 4. 나의 원 지도 ---------- */
+  function reflect() {
+    const placed = D.comms.filter((c) => c.me);
+    if (!placed.length) return '';
+    const by = [...placed].sort((a, b) => dist(a.me) - dist(b.me));
+    const near = by[0], far = by[by.length - 1];
+    const gaps = placed.filter((c) => c.wish).map((c) => ({ c, g: dist(c.me) - dist(c.wish) })).sort((a, b) => b.g - a.g);
+    const allOut = placed.every((c) => dist(c.me) > 0.85);
+    let lines = [];
+    if (placed.length > 1) lines.push(`지금 가장 가까이 있는 곳은 <b>${esc(near.name)}</b>, 가장 멀리 있는 곳은 <b>${esc(far.name)}</b>${ida(far.name)}.`);
+    else lines.push(`<b>${esc(near.name)}</b> 안에서 나는 지금 ‘${zone(dist(near.me)).t}’.`);
+    if (gaps.length && gaps[0].g > 0.15) lines.push(`바라는 자리와 가장 차이가 큰 곳은 <b>${esc(gaps[0].c.name)}</b>${ida(gaps[0].c.name)}.`);
+    const qs = [];
+    qs.push(`${esc(near.name)}에서 나를 가깝게 느끼게 하는 건 무엇인가요?`);
+    if (placed.length > 1) qs.push(`${esc(far.name)}${wa(far.name)}의 거리는 언제부터, 어떤 순간에 생겼을까요?`);
+    qs.push(gaps.length && gaps[0].g > 0.15 ? `${esc(gaps[0].c.name)}에서 한 걸음 안쪽으로 가려면, 누가 먼저 움직이면 좋을까요?` : '나도 모르게 누군가를 바깥에 둔 적은 없었을까요?');
+    return `<section class="insight"><h3>지도를 보며</h3>${lines.map((l) => `<p>${l}</p>`).join('')}<ul class="qs">${qs.map((q) => `<li>${q}</li>`).join('')}</ul>
+      ${allOut ? `<p class="care">모든 원에서 조금씩 떨어져 있다고 느끼는 시기도 있어요. 그 마음을 누군가와 나누고 싶다면, 서울에서는 외로움안녕120(120에 전화한 뒤 5번)에서 이야기를 들어 줘요.</p>` : ''}</section>`;
+  }
+  function home() {
+    if (!D.comms.length) { go('intro'); return; }
+    const p = D.plan; const pc = p && D.comms.find((c) => c.id === p.cid);
+    const planCard = p && pc ? (() => { const dn = Math.min(7, Math.floor((now() - p.start) / DAY) + 1); const done = p.done.filter(Boolean).length; return `<div class="home-card"><div><b>약속 이어가기 · ${esc(pc.name)}</b><span>${dn}일째 · 7일 중 ${done}일 해냈어요</span></div><button class="btn sm" id="toTrack" style="padding:0 18px">오늘 한 걸음</button></div>`; })() : '';
+    render(`
+      <p class="eyebrow">나의 원 지도${D.comms[0].hist.length ? ` · ${fmt(D.comms[0].hist[D.comms[0].hist.length - 1].ts)}` : ''}</p>
+      <h2 class="title">지금 나의 원들</h2>
+      ${planCard}
+      <div class="maps" id="maps">${D.comms.map((c) => { const z = c.me ? zone(dist(c.me)) : null; const past = c.hist.length > 1 ? c.hist[c.hist.length - 2].me : null; return `<button class="mc ${focusId === c.id ? 'focus' : ''}" data-id="${c.id}">${svgField({ me: c.me, wish: c.wish, past, ties: p && p.cid === c.id ? p.done.filter(Boolean).length : 0, labels: false, small: true })}<b>${esc(c.name)}</b><span>${z ? z.t : '아직 그리지 않았어요'}${past ? ' · 지난번과 비교' : ''}</span></button>`; }).join('')}</div>
+      ${reflect()}
+      <p class="small" style="margin-top:16px">원을 누르면 그 공동체를 다시 그릴 수 있어요. 시간이 지나 다시 그리면 지난번 자리가 점선으로 남아요.</p>`,
+      p ? `<button class="btn line sm" id="edit">공동체 바꾸기</button>` : `<button class="btn" id="toPlan">한 공동체에서 약속 이어가기</button><button class="btn line sm" id="edit">공동체 바꾸기</button>`);
+    $('#maps').onclick = (e) => { const b = e.target.closest('.mc'); if (!b) return; placeIdx = D.comms.findIndex((c) => c.id === b.dataset.id); go('replace', placeIdx); };
+    const tp = $('#toPlan'); if (tp) tp.onclick = () => go('planPick');
+    const tt = $('#toTrack'); if (tt) tt.onclick = () => go('track');
+    $('#edit').onclick = () => { draft = { sel: D.comms.map((c) => c.name) }; go('pickComms'); };
+  }
+  function replace(i) {
+    // 한 곳만 다시 그리기: 놓기 화면을 그 공동체 하나로
+    const keep = D.comms; const c = keep[i];
+    D.comms = [c]; placeIdx = 0;
+    const restore = () => { D.comms = keep; save(); };
+    place();
+    $('#next').textContent = '저장하고 지도 보기';
+    const n = $('#next'); const orig = n.onclick;
+    n.onclick = () => { orig(); restore(); focusId = c.id; screen = 'home'; home(); };
+  }
+
+  /* ---------- 5. 약속 이어가기: 고르기 ---------- */
+  function planPick() {
+    const placed = D.comms.filter((c) => c.me);
+    const sugg = [...placed].sort((a, b) => (dist(b.me) - (b.wish ? dist(b.wish) : 0)) - (dist(a.me) - (a.wish ? dist(a.wish) : 0)))[0];
+    pick = pick || { cid: sugg ? sugg.id : null, type: null };
+    const T = window.TSBUMap.TYPES.filter((t) => t.id !== 'custom');
+    render(`
+      <p class="eyebrow">3 / 3 · 약속 이어가기</p>
+      <h2 class="title">어느 공동체에서,\n어떤 약속을 이어 갈까요?</h2>
+      <p class="lede">일주일 동안 하루 한 걸음씩, 아주 작은 행동을 해 봐요.</p>
+      <p class="feel-q" style="margin-top:22px">공동체</p>
+      <div class="seg" id="cseg">${placed.map((c) => `<button class="chip" aria-pressed="${pick.cid === c.id}" data-c="${c.id}">${esc(c.name)}${sugg && c.id === sugg.id ? ' · 추천' : ''}</button>`).join('')}</div>
+      <p class="feel-q" style="margin-top:22px">약속</p>
+      <div class="opts" id="opts">${T.map((t) => `<button class="opt" aria-pressed="${pick.type === t.id}" data-t="${t.id}">${window.TSBUMap.icon(t.id, t.color)}<span><b>${t.short}</b><small>${t.cap} · 첫날: ${PLANS[t.id][0]}</small></span></button>`).join('')}</div>`,
+      `<button class="btn" id="start" ${pick.cid && pick.type ? '' : 'disabled'}>일주일 시작하기</button><button class="btn line sm" id="back">지도로 돌아가기</button>`, [1, 1, 1]);
+    $('#cseg').onclick = (e) => { const b = e.target.closest('[data-c]'); if (!b) return; pick.cid = b.dataset.c; planPick(); };
+    $('#opts').onclick = (e) => { const b = e.target.closest('[data-t]'); if (!b) return; pick.type = b.dataset.t; planPick(); };
+    $('#back').onclick = () => go('home');
+    $('#start').onclick = () => { D.plan = { cid: pick.cid, type: pick.type, start: new Date(new Date(now()).toDateString()).getTime(), done: Array(7).fill(false) }; save(); pick = null; toast('일주일을 시작했어요'); go('track'); };
+  }
+
+  /* ---------- 6. 약속 이어가기: 일주일 ---------- */
+  function ics(p, c) {
+    const pad = (n) => String(n).padStart(2, '0');
+    const d = new Date(p.start + DAY); const stamp = (x) => `${x.getFullYear()}${pad(x.getMonth() + 1)}${pad(x.getDate())}`;
+    const body = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//THE SPACE BETWEEN US//KO', 'BEGIN:VEVENT', `UID:tsbu-${p.start}@the-space-between-us`, `DTSTAMP:${stamp(new Date())}T000000Z`,
+      `DTSTART:${stamp(new Date(p.start))}T210000`, `DTEND:${stamp(new Date(p.start))}T211000`, 'RRULE:FREQ=DAILY;COUNT=7',
+      `SUMMARY:오늘의 한 걸음 (${c.name})`, `DESCRIPTION:나의 원 지도에서 오늘의 작은 약속을 확인해 보세요. ${location.origin}/circles`, 'BEGIN:VALARM', 'TRIGGER:PT0M', 'ACTION:DISPLAY', 'DESCRIPTION:오늘의 한 걸음', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([body], { type: 'text/calendar' })); a.download = '오늘의 한 걸음.ics'; a.click();
+  }
+  function track() {
+    const p = D.plan; const c = p && D.comms.find((x) => x.id === p.cid);
+    if (!p || !c) { go('home'); return; }
+    const t = window.TSBUMap.TYPES.find((x) => x.id === p.type);
+    const today = Math.floor((now() - p.start) / DAY);   // 0부터
+    const done = p.done.filter(Boolean).length;
+    const finished = today >= 6 && (p.done[6] || today >= 7);
+    const days = PLANS[p.type].map((a, i) => {
+      const st = p.done[i] ? 'done' : i === Math.min(today, 6) ? 'today' : i < today ? 'past' : 'lock';
+      const label = p.done[i] ? '해냈어요' : st === 'today' ? '오늘' : st === 'past' ? '지난 날' : `${fmt(p.start + i * DAY)}`;
+      return `<div class="day ${st}"><div class="n">DAY<b>${i + 1}</b></div><div><p>${a}</p><span class="st">${label}</span></div><button class="check ${p.done[i] ? 'on' : ''}" data-i="${i}" ${st === 'lock' ? 'disabled' : ''} aria-pressed="${p.done[i]}">${p.done[i] ? '했어요 ✓' : '했어요'}</button></div>`;
+    }).join('');
+    render(`
+      <p class="eyebrow">약속 이어가기 · ${esc(c.name)}</p>
+      <h2 class="title">${t.short}</h2>
+      <p class="small" style="margin-top:6px">${t.cap} · ${fmt(p.start)}부터 일주일</p>
+      <div class="track">
+        <div>
+          <div id="tf">${svgField({ me: c.me, wish: c.wish, ties: done, labels: true, still: true })}</div>
+          <p class="prog">해낸 날 <b>${done}</b> / 7 <span>· 해낸 만큼 나와 다른 원 사이에 선이 생겨요</span></p>
+        </div>
+        <div>
+          <div class="week" id="week">${days}</div>
+          <p class="small" style="margin-top:10px">지나간 날도 나중에 체크할 수 있어요. 못 한 날이 있어도 괜찮아요.</p>
+        </div>
+      </div>`,
+      finished
+        ? `<button class="btn" id="again">일주일 뒤, 이 원을 다시 그려 보기</button><button class="btn line sm" id="toHome">나의 원 지도</button>`
+        : `<button class="btn" id="cal">캘린더에 매일 밤 9시 알림 넣기</button><button class="btn line sm" id="toHome">나의 원 지도</button>`);
+    $('#week').onclick = (e) => {
+      const b = e.target.closest('.check'); if (!b || b.disabled) return;
+      const i = Number(b.dataset.i); p.done[i] = !p.done[i]; save();
+      if (p.done[i]) toast(i === 6 ? '일주일을 끝까지 이어 왔어요' : '오늘의 한 걸음, 이어졌어요');
+      track();
+    };
+    $('#toHome').onclick = () => go('home');
+    const cal = $('#cal'); if (cal) cal.onclick = () => ics(p, c);
+    const again = $('#again'); if (again) again.onclick = () => {
+      const i = D.comms.findIndex((x) => x.id === c.id);
+      go('replace', i);
+      $('.eyebrow').textContent = '일주일 뒤 · 다시 그려 보기';
+      $('.title').textContent = `‘${c.name}’ 안에서\n지금 나는 어디쯤 있나요?`;
+      $('#howto').textContent = '점선은 일주일 전의 나예요. 지금 느끼는 자리에 다시 놓아 보세요. 그대로여도 괜찮아요.';
+      const n = $('#next'); const orig = n.onclick;
+      n.textContent = '비교해 보기';
+      n.onclick = () => { D.past = (D.past || []).concat({ ...D.plan, end: now() }); D.plan = null; save(); orig(); toast('지난번 자리와 함께 지도에 남겼어요'); };
+    };
+  }
+
+  /* ---------- 검수용: 날짜 넘기기 ---------- */
+  function labBar() {
+    let el = $('#lab');
+    if (!LAB) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement('div'); el.className = 'lab'; el.id = 'lab'; document.body.appendChild(el); }
+    el.innerHTML = `<button id="lNext">하루 넘기기 (${D.offset || 0}일)</button><button id="lReset">처음부터</button>`;
+    $('#lNext').onclick = () => { D.offset = (D.offset || 0) + 1; save(); if (screen === 'track' || screen === 'home') go(screen); else labBar(); toast(`하루 넘겼어요 (+${D.offset}일)`); };
+    $('#lReset').onclick = () => { localStorage.removeItem(KEY); D = { comms: [], plan: null, offset: 0 }; go('intro'); };
+  }
+
+  $('#homeBtn').onclick = () => go('home');
+  go(D.comms.some((c) => c.me) ? 'home' : 'intro');
+})();
+</script>
+</body>
+</html>
