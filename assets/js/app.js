@@ -274,11 +274,11 @@
           </div>
           <section class="mapbox" aria-labelledby="mapTitle">
             <h3 id="mapTitle">소속감 지도</h3>
-            <p class="small">체험을 마친 사람들이 고른 실천 약속이 모여 서로 이어지는 지도예요. 원을 끌어 볼 수도 있어요.</p>
+            <p class="small">사람들이 고른 실천 약속이 그 모양 그대로 놓이고, 서로 이어지는 지도예요. 옆으로 끌면 돌려 볼 수 있고, 모양을 누르면 어떤 힘인지 보여요.</p>
             <canvas id="mapCanvas" role="img" aria-label="사람들이 고른 실천 약속이 종류별로 모여 이어진 지도"></canvas>
             <div id="mapLegend"></div>
             <button class="btn btn-primary" id="addMap" data-act="addMap">내 약속을 지도에 더하기</button>
-            <p class="map-done" id="mapDone" hidden>내 약속도 지도에 있어요. 테두리를 두른 원이 내 약속이에요.</p>
+            <p class="map-done" id="mapDone" hidden>내 약속도 지도에 있어요. '나'라고 적힌 모양이 내 약속이에요.</p>
             <p class="small map-privacy">약속의 종류와 시각만 익명으로 저장돼요. 이름과 직접 쓴 문장은 저장되지 않아요.</p>
           </section>
           <p class="closing">${esc(T.closing)}</p>
@@ -608,31 +608,6 @@
 
 
   /* ---------- 밤으로 넘어가는 원형 전환: 하린의 원에서 퍼진다 ---------- */
-  function wipe(toNight) {
-    const body = document.body;
-    if (reduceMotion) { body.classList.toggle('night', toNight); return; }
-    const o = field.nodes && field.nodes.o;
-    const r = o && o.g ? o.g.getBoundingClientRect() : { width: 0 };
-    const x = r.width ? r.left + r.width / 2 : innerWidth / 2;
-    const y = r.height ? r.top + r.height / 2 : innerHeight / 3;
-    const R = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)) + 20;
-    const ov = document.createElement('div');
-    ov.className = 'wipe';
-    ov.style.background = toNight ? '#141832' : '#F4F3F9';
-    ov.style.clipPath = `circle(0px at ${x}px ${y}px)`;
-    body.appendChild(ov);
-    requestAnimationFrame(() => requestAnimationFrame(() => { ov.style.clipPath = `circle(${R}px at ${x}px ${y}px)`; }));
-    setTimeout(() => {
-      body.classList.add('wiping');
-      body.classList.toggle('night', toNight);
-      requestAnimationFrame(() => {
-        ov.style.opacity = '0';
-        setTimeout(() => { ov.remove(); body.classList.remove('wiping'); }, 420);
-      });
-    }, 1150);
-  }
-
-  /* ---------- 하린의 원을 무리와 잇기 ---------- */
   function linkHarin() {
     if (S.linked) return;
     S.linked = true;
@@ -695,8 +670,7 @@
     S.fast = false; S.hold = false;
     const isChat = !!CHAT[screen];
     field.disableDrag();
-    const night = screen === 'reveal' || screen === 'chat2';
-    if (night !== document.body.classList.contains('night')) wipe(night);
+    document.body.classList.toggle('night', screen === 'reveal' || screen === 'chat2');
     setNote('');
     renderTop();
     stageFor(screen);

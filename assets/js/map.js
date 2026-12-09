@@ -1,16 +1,18 @@
-/* 소속감 지도 — 사람들이 고른 실천 약속이 모여 이어지는 그래프
+/* 소속감 지도 — 사람들이 고른 실천 약속이 그 모양 그대로 놓이고, 앞선 약속들과 이어지는 입체 지도
    저장되는 것: 약속의 종류와 시각뿐 (이름, 직접 쓴 문장, 고른 답장은 저장하지 않음) */
 (function () {
   const TYPES = [
-    { id: 'look', short: '흘려보낸 말 살피기', color: '#5F95D6' },
-    { id: 'feel', short: '먼저 안부 묻기', color: '#7B5CC0' },
-    { id: 'ask', short: '직접 물어보기', color: '#4E9EA0' },
-    { id: 'offer', short: '함께할 방법 찾기', color: '#D9895E' },
-    { id: 'custom', short: '직접 쓴 약속', color: '#9AA0BF' },
+    { id: 'look', short: '흘려보낸 말 살피기', cap: '정보와 기회를 나누는 힘', color: '#5F95D6' },
+    { id: 'feel', short: '먼저 안부 묻기', cap: '마음을 알아차리는 힘', color: '#7B5CC0' },
+    { id: 'ask', short: '직접 물어보기', cap: '짐작에 앞서 듣는 힘', color: '#4E9EA0' },
+    { id: 'offer', short: '함께할 방법 찾기', cap: '선택을 존중하는 힘', color: '#D9895E' },
+    { id: 'custom', short: '직접 쓴 약속', cap: '관계적 포용 역량', color: '#9AA0BF' },
   ];
   const TYPE = Object.fromEntries(TYPES.map((t) => [t.id, t]));
   const INK = '#263057';
-  const MAX = 300;
+  const SHOW = 160;   // 화면에 놓는 최근 약속 수
+  const MR = 23;      // 약속 모양 하나의 반지름(월드 단위)
+  const LINK = 88;    // 모양 사이 연결선의 기본 길이
   const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   async function load() {
@@ -30,21 +32,49 @@
     } catch (e) { return { error: 'network' }; }
   }
 
+  /* ---------- 약속 모양: 실천 약속 화면의 원 배치를 그대로 가져와 정규화 ---------- */
+  const GEO = {};
+  function geo(kind) {
+    if (GEO[kind]) return GEO[kind];
+    const F = window.TSBUField;
+    const sc = kind === 'custom' || !F ? (F ? F.ring({ size: 5, meLabel: '나' }) : null) : F.shape(kind);
+    if (!sc) return (GEO[kind] = { pts: [{ x: 0, y: 0, one: false, me: true }], links: [] });
+    const ids = Object.keys(sc.nodes);
+    let cx = 0, cy = 0;
+    ids.forEach((id) => { cx += sc.nodes[id].x; cy += sc.nodes[id].y; });
+    cx /= ids.length; cy /= ids.length;
+    let R = 1;
+    ids.forEach((id) => { R = Math.max(R, Math.hypot(sc.nodes[id].x - cx, sc.nodes[id].y - cy)); });
+    const at = Object.fromEntries(ids.map((id, i) => [id, i]));
+    return (GEO[kind] = {
+      pts: ids.map((id) => ({ x: (sc.nodes[id].x - cx) / R, y: (sc.nodes[id].y - cy) / R, one: id === 'o', me: !!sc.nodes[id].ring })),
+      links: sc.links.map((l) => ({ a: at[l.a], b: at[l.b], alpha: l.alpha })),
+    });
+  }
+  const hexRgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const mix = (a, b, t) => { const A = hexRgb(a), B = hexRgb(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',')})`; };
+  const hash = (n) => { let x = Math.floor(n) % 2147483647; x = (x * 48271) % 2147483647; x = (x * 48271) % 2147483647; return x; };
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
   class Graph {
     constructor(canvas, opts = {}) {
       this.cv = canvas; this.ctx = canvas.getContext('2d');
       this.opts = opts;
-      this.nodes = new Map(); this.links = [];
-      this.alpha = 1; this.view = { s: 1, x: 0, y: 0 };
-      this.meKey = null; this.drag = null; this.t = 0;
+      this.motifs = []; this.byKey = new Map(); this.edges = [];
+      this.alpha = 1; this.view = { s: 0, yaw: 0.6, pitch: 0.32 };
+      this.first = true; this.focus = null; this.ptr = null; this.idleUntil = 0;
+      this.visible = true;
       this.resize = this.resize.bind(this);
       this.loop = this.loop.bind(this);
       window.addEventListener('resize', this.resize);
       this.resize();
       canvas.addEventListener('pointerdown', (e) => this.down(e));
       canvas.addEventListener('pointermove', (e) => this.move(e));
-      canvas.addEventListener('pointerup', () => this.up());
-      canvas.addEventListener('pointercancel', () => this.up());
+      canvas.addEventListener('pointerup', (e) => this.up(e));
+      canvas.addEventListener('pointercancel', () => { this.ptr = null; });
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver((es) => { this.visible = es[0].isIntersecting; }).observe(canvas);
+      }
       requestAnimationFrame(this.loop);
     }
     resize() {
@@ -54,150 +84,220 @@
       this.cv.width = Math.round(r.width * d); this.cv.height = Math.round(r.height * d);
       this.ctx.setTransform(d, 0, 0, d, 0, 0);
     }
-    node(key, init) {
-      if (!this.nodes.has(key)) {
-        const a = Math.random() * Math.PI * 2, r = init.spawn || 40;
-        this.nodes.set(key, Object.assign({ x: Math.cos(a) * r, y: Math.sin(a) * r, vx: 0, vy: 0, born: performance.now() }, init));
-      }
-      return Object.assign(this.nodes.get(key), init, { seen: true });
-    }
     setData(data, meTs) {
-      this.nodes.forEach((n) => { n.seen = false; });
-      this.links = [];
-      const counts = (data && data.counts) || {};
-      const recent = ((data && data.recent) || []).slice(-MAX);
-      this.node('center', { kind: 'center', r: 12, color: INK, label: '소속감', mass: 6, spawn: 0 });
-      TYPES.forEach((t, i) => {
-        if (t.id === 'custom' && !counts.custom && !recent.some((p) => p.t === 'custom')) return;
-        const a = (i / TYPES.length) * Math.PI * 2 - Math.PI / 2;
-        const hub = this.node('hub:' + t.id, { kind: 'hub', r: 8.5, color: t.color, label: t.short, mass: 3, spawn: 0 });
-        if (!hub.placed) { hub.x = Math.cos(a) * 90; hub.y = Math.sin(a) * 90; hub.placed = true; }
-        this.links.push({ a: 'center', b: 'hub:' + t.id, len: 92, k: 0.02, alpha: 0.4, color: INK });
-      });
-      let prev = null;
-      recent.forEach((p) => {
-        if (!TYPE[p.t]) return;
-        const key = 'p:' + p.ts + ':' + p.t;
-        const hubKey = 'hub:' + p.t;
-        const isMe = meTs && p.ts === meTs;
-        const n = this.node(key, { kind: 'p', r: isMe ? 6 : 3.6, color: TYPE[p.t].color, label: isMe ? '나' : '', mass: 1, me: isMe });
-        if (n.spawnFrom === undefined) {
-          const h = this.nodes.get(hubKey);
-          if (h) { n.x = h.x + (Math.random() - 0.5) * 20; n.y = h.y + (Math.random() - 0.5) * 20; }
-          n.spawnFrom = true;
+      const list = ((data && data.recent) || []).filter((p) => TYPE[p.t]).slice(-SHOW);
+      const now = performance.now();
+      const step = reduceMotion ? 0 : Math.min(110, 2600 / Math.max(1, list.length));
+      const keep = new Set();
+      const next = [];
+      list.forEach((p, i) => {
+        const key = p.ts + ':' + p.t;
+        keep.add(key);
+        let m = this.byKey.get(key);
+        if (!m) {
+          const par = next[i - 1];
+          const a = Math.random() * Math.PI * 2, b = Math.acos(Math.random() * 2 - 1);
+          const r = par ? LINK * 0.8 : 0;
+          m = {
+            key, t: p.t, ts: p.ts, geo: geo(p.t),
+            x: (par ? par.x : 0) + r * Math.sin(b) * Math.cos(a),
+            y: (par ? par.y : 0) + r * Math.cos(b),
+            z: (par ? par.z : 0) + r * Math.sin(b) * Math.sin(a),
+            vx: 0, vy: 0, vz: 0,
+            born: this.first ? now + i * step : now,
+            col: TYPE[p.t].color, colOne: mix(TYPE[p.t].color, INK, 0.38),
+          };
+          this.byKey.set(key, m);
         }
-        this.links.push({ a: key, b: hubKey, len: 30 + Math.random() * 18, k: 0.03, alpha: 0.3, color: TYPE[p.t].color });
-        if (prev) this.links.push({ a: prev, b: key, len: 46, k: 0.004, alpha: 0.12, color: INK });
-        prev = key;
-        if (isMe) this.meKey = key;
+        m.me = !!(meTs && p.ts === meTs);
+        next.push(m);
       });
-      [...this.nodes.keys()].forEach((k) => { if (!this.nodes.get(k).seen) this.nodes.delete(k); });
+      [...this.byKey.keys()].forEach((k) => { if (!keep.has(k)) this.byKey.delete(k); });
+      this.motifs = next;
+      // 앞사람의 약속과 잇고, 세 번째부터는 더 앞선 약속 하나와도 이어요(시각으로 정해져 누구에게나 같은 연결).
+      this.edges = [];
+      next.forEach((m, i) => {
+        if (i >= 1) this.edges.push({ a: i - 1, b: i });
+        if (i >= 3) { const j = hash(m.ts) % (i - 1); this.edges.push({ a: j, b: i }); }
+      });
+      this.first = false;
       this.alpha = 1;
+      // 내 약속이 새로 놓이면 그 모양이 앞으로 오도록 돌리고, 힘 이름을 잠시 보여 줘요.
+      const mi = next.findIndex((m) => m.me);
+      if (mi > -1 && this.meKey !== next[mi].key) {
+        this.meKey = next[mi].key;
+        this.front = { i: mi, until: next[mi].born + 2600 };
+        this.focus = { i: mi, until: next[mi].born + 4200 };
+      }
     }
-    step() {
-      const N = [...this.nodes.values()];
+    step(now) {
+      const M = this.motifs.filter((m) => now >= m.born);
       const a = this.alpha;
-      for (let i = 0; i < N.length; i++) {
-        const p = N[i];
-        for (let j = i + 1; j < N.length; j++) {
-          const q = N[j];
-          let dx = q.x - p.x, dy = q.y - p.y;
-          let d2 = dx * dx + dy * dy;
-          if (d2 < 1) { dx = Math.random() - 0.5; dy = Math.random() - 0.5; d2 = 1; }
-          if (d2 > 40000) continue;
-          const f = (90 * a * (p.mass + q.mass) * 0.5) / d2;
+      for (let i = 0; i < M.length; i++) {
+        const p = M[i];
+        for (let j = i + 1; j < M.length; j++) {
+          const q = M[j];
+          let dx = q.x - p.x, dy = q.y - p.y, dz = q.z - p.z;
+          let d2 = dx * dx + dy * dy + dz * dz;
+          if (d2 < 1) { dx = Math.random() - 0.5; dy = Math.random() - 0.5; dz = Math.random() - 0.5; d2 = 1; }
+          if (d2 > 90000) continue;
           const d = Math.sqrt(d2);
-          const fx = (dx / d) * f, fy = (dy / d) * f;
-          p.vx -= fx / p.mass; p.vy -= fy / p.mass; q.vx += fx / q.mass; q.vy += fy / q.mass;
+          const f = (5200 * a) / d2;
+          p.vx -= (dx / d) * f; p.vy -= (dy / d) * f; p.vz -= (dz / d) * f;
+          q.vx += (dx / d) * f; q.vy += (dy / d) * f; q.vz += (dz / d) * f;
         }
       }
-      this.links.forEach((L) => {
-        const p = this.nodes.get(L.a), q = this.nodes.get(L.b);
-        if (!p || !q) return;
-        const dx = q.x - p.x, dy = q.y - p.y; const d = Math.hypot(dx, dy) || 1;
-        const f = (d - L.len) * L.k * (0.3 + a);
-        const fx = (dx / d) * f, fy = (dy / d) * f;
-        p.vx += fx / p.mass; p.vy += fy / p.mass; q.vx -= fx / q.mass; q.vy -= fy / q.mass;
+      this.edges.forEach((E) => {
+        const p = this.motifs[E.a], q = this.motifs[E.b];
+        if (!p || !q || now < q.born) return;
+        const dx = q.x - p.x, dy = q.y - p.y, dz = q.z - p.z; const d = Math.hypot(dx, dy, dz) || 1;
+        const f = (d - LINK) * 0.018 * (0.3 + a);
+        p.vx += (dx / d) * f; p.vy += (dy / d) * f; p.vz += (dz / d) * f;
+        q.vx -= (dx / d) * f; q.vy -= (dy / d) * f; q.vz -= (dz / d) * f;
       });
-      N.forEach((n) => {
-        n.vx -= n.x * 0.0025 * (n.kind === 'center' ? 4 : 1); n.vy -= n.y * 0.0025 * (n.kind === 'center' ? 4 : 1);
-        if (this.drag && this.drag.n === n) { n.x = this.drag.x; n.y = this.drag.y; n.vx = n.vy = 0; return; }
-        n.vx *= 0.82; n.vy *= 0.82;
-        n.x += n.vx; n.y += n.vy;
+      M.forEach((m) => {
+        m.vx -= m.x * 0.0035; m.vy -= m.y * 0.0035; m.vz -= m.z * 0.0035;
+        m.vx *= 0.84; m.vy *= 0.84; m.vz *= 0.84;
+        m.x += m.vx; m.y += m.vy; m.z += m.vz;
       });
-      this.alpha = Math.max(reduceMotion ? 0 : 0.06, this.alpha * 0.992);
+      this.alpha = Math.max(0.04, this.alpha * 0.993);
     }
-    fit() {
-      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
-      this.nodes.forEach((n) => { x0 = Math.min(x0, n.x - 20); x1 = Math.max(x1, n.x + 20); y0 = Math.min(y0, n.y - 26); y1 = Math.max(y1, n.y + 26); });
-      if (!isFinite(x0)) return;
-      const cap = Math.max(1.6, Math.min(this.w, this.h) / 190);
-      const s = Math.min(cap, Math.min(this.w / (x1 - x0), this.h / (y1 - y0)));
+    project(m) {
       const v = this.view;
-      v.s += (s - v.s) * 0.08;
-      v.x += ((x0 + x1) / 2 - v.x) * 0.08; v.y += ((y0 + y1) / 2 - v.y) * 0.08;
+      const cy = Math.cos(v.yaw), sy = Math.sin(v.yaw), cp = Math.cos(v.pitch), sp = Math.sin(v.pitch);
+      const x1 = m.x * cy - m.z * sy, z1 = m.x * sy + m.z * cy;
+      const y2 = m.y * cp - z1 * sp, z2 = m.y * sp + z1 * cp;
+      const D = 560; const f = D / (D + z2);
+      return { X: this.w / 2 + x1 * f * v.s, Y: this.h / 2 + y2 * f * v.s, f, z: z2 };
     }
-    toScreen(n) { const v = this.view; return [(n.x - v.x) * v.s + this.w / 2, (n.y - v.y) * v.s + this.h / 2]; }
-    toWorld(px, py) { const v = this.view; return [(px - this.w / 2) / v.s + v.x, (py - this.h / 2) / v.s + v.y]; }
-    draw() {
+    fit(now) {
+      let R = 0;
+      this.motifs.forEach((m) => { if (now >= m.born) R = Math.max(R, Math.hypot(m.x, m.y, m.z)); });
+      R += MR * 1.3;
+      const min = Math.min(this.w, this.h);
+      const s = Math.min(min / (MR * 2 * 3.1), (min * 0.44) / R);
+      const v = this.view;
+      v.s = v.s ? v.s + (s - v.s) * 0.06 : s;
+      this.R = R;
+    }
+    nodesOf(m, P) {
+      const sz = MR * P.f * this.view.s * (m.me ? 1.2 : 1);
+      return m.geo.pts.map((p) => [P.X + p.x * sz, P.Y + p.y * sz]);
+    }
+    draw(now) {
       const c = this.ctx; c.clearRect(0, 0, this.w, this.h);
-      const now = performance.now();
-      this.links.forEach((L) => {
-        const p = this.nodes.get(L.a), q = this.nodes.get(L.b); if (!p || !q) return;
-        const [x1, y1] = this.toScreen(p), [x2, y2] = this.toScreen(q);
-        c.globalAlpha = L.alpha; c.strokeStyle = L.color; c.lineWidth = 1;
-        c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+      const v = this.view;
+      // 공동체라는 큰 원
+      if (this.motifs.length) {
+        c.globalAlpha = 0.18; c.strokeStyle = INK; c.lineWidth = 1;
+        c.beginPath(); c.arc(this.w / 2, this.h / 2, Math.min(this.R * v.s, Math.min(this.w, this.h) * 0.48), 0, Math.PI * 2); c.stroke();
+      }
+      const P = this.motifs.map((m) => (now >= m.born ? this.project(m) : null));
+      const pts = this.motifs.map((m, i) => (P[i] ? this.nodesOf(m, P[i]) : null));
+      const depth = (f) => clamp((f - 0.72) / 0.5, 0.28, 1);
+      // 약속과 약속을 잇는 선: 서로 가장 가까운 원끼리, 새 약속 쪽으로 자라나듯
+      this.edges.forEach((E) => {
+        const A = pts[E.a], B = pts[E.b]; if (!A || !B) return;
+        let best = null, bd = Infinity;
+        A.forEach((p) => B.forEach((q) => { const d = (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2; if (d < bd) { bd = d; best = [p, q]; } }));
+        const g = clamp((now - this.motifs[E.b].born) / 650, 0, 1);
+        const [p, q] = best;
+        c.globalAlpha = 0.34 * depth((P[E.a].f + P[E.b].f) / 2);
+        c.strokeStyle = INK; c.lineWidth = 1;
+        c.beginPath(); c.moveTo(p[0], p[1]); c.lineTo(p[0] + (q[0] - p[0]) * g, p[1] + (q[1] - p[1]) * g); c.stroke();
+      });
+      // 먼 것부터 가까운 것 순서로 모양 그리기
+      const order = this.motifs.map((m, i) => i).filter((i) => P[i]).sort((i, j) => P[j].z - P[i].z);
+      order.forEach((i) => {
+        const m = this.motifs[i], pr = P[i], N = pts[i];
+        const grow = reduceMotion ? 1 : clamp((now - m.born - 250) / 500, 0, 1);
+        if (grow <= 0) return;
+        const da = m.me ? 1 : depth(pr.f);
+        const sz = MR * pr.f * v.s * (m.me ? 1.2 : 1);
+        const r = Math.max(1.6, 0.12 * sz) * grow;
+        c.strokeStyle = m.col; c.lineWidth = Math.max(0.8, sz * 0.035);
+        m.geo.links.forEach((l) => {
+          c.globalAlpha = (l.alpha || 0.9) * 0.75 * da * grow;
+          c.beginPath(); c.moveTo(N[l.a][0], N[l.a][1]); c.lineTo(N[l.b][0], N[l.b][1]); c.stroke();
+        });
+        m.geo.pts.forEach((p, k) => {
+          c.globalAlpha = da;
+          c.fillStyle = p.one ? m.colOne : m.col;
+          c.beginPath(); c.arc(N[k][0], N[k][1], r, 0, Math.PI * 2); c.fill();
+        });
+        if (m.me) {
+          const k = Math.max(0, m.geo.pts.findIndex((p) => p.me));
+          const pulse = reduceMotion ? 0 : (Math.sin(now / 380) + 1) * 1.6;
+          c.globalAlpha = 1; c.strokeStyle = INK; c.lineWidth = 1.6;
+          c.beginPath(); c.arc(N[k][0], N[k][1], r + 4 + pulse, 0, Math.PI * 2); c.stroke();
+          this.label('나', N[k][0], N[k][1] + r + 7, 700, 12);
+        }
+        if (this.focus && this.focus.i === i && now < this.focus.until) {
+          const t = TYPE[m.t];
+          this.label((m.me ? '나의 약속 · ' : '') + t.cap, pr.X, pr.Y - sz - 22, 600, 12);
+        }
       });
       c.globalAlpha = 1;
-      const N = [...this.nodes.values()].sort((a, b) => (a.kind === 'p') - (b.kind === 'p')).reverse();
-      N.forEach((n) => {
-        const [x, y] = this.toScreen(n);
-        const grow = Math.min(1, (now - n.born) / 600);
-        const r = n.r * Math.max(0.6, Math.min(1.4, this.view.s)) * grow;
-        c.fillStyle = n.color;
-        c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill();
-        if (n.me) {
-          const pulse = reduceMotion ? 0 : (Math.sin(now / 380) + 1) * 2;
-          c.strokeStyle = INK; c.lineWidth = 1.6;
-          c.beginPath(); c.arc(x, y, r + 5 + pulse, 0, Math.PI * 2); c.stroke();
-        }
-        if (n.label) {
-          c.font = `${n.kind === 'p' ? 700 : 600} ${n.kind === 'center' ? 13 : 11.5}px "Pretendard Variable", Pretendard, sans-serif`;
-          c.textAlign = 'center'; c.textBaseline = 'top';
-          c.lineWidth = 4; c.strokeStyle = this.opts.bg || '#F4F3F9'; c.lineJoin = 'round';
-          c.strokeText(n.label, x, y + r + 5);
-          c.fillStyle = INK; c.fillText(n.label, x, y + r + 5);
-        }
-      });
+    }
+    label(text, x, y, weight, size) {
+      const c = this.ctx;
+      c.globalAlpha = 1;
+      c.font = `${weight} ${size}px "Pretendard Variable", Pretendard, sans-serif`;
+      c.textAlign = 'center'; c.textBaseline = 'top';
+      c.lineWidth = 4; c.lineJoin = 'round'; c.strokeStyle = this.opts.bg || '#F4F3F9';
+      c.strokeText(text, x, y); c.fillStyle = INK; c.fillText(text, x, y);
     }
     loop() {
-      if (this.cv.isConnected) {
-        if (this.w === 0) this.resize();
-        this.step(); this.fit(); this.draw();
-        requestAnimationFrame(this.loop);
-      } else window.removeEventListener('resize', this.resize);
-    }
-    hit(e) {
-      const r = this.cv.getBoundingClientRect();
-      const px = e.clientX - r.left, py = e.clientY - r.top;
-      let best = null, bd = 22;
-      this.nodes.forEach((n) => { const [x, y] = this.toScreen(n); const d = Math.hypot(x - px, y - py); if (d < bd) { bd = d; best = n; } });
-      return { n: best, px, py };
+      if (!this.cv.isConnected) { window.removeEventListener('resize', this.resize); return; }
+      requestAnimationFrame(this.loop);
+      if (!this.visible) return;
+      const now = performance.now();
+      if (this.w === 0) this.resize();
+      const fr = this.front && this.motifs[this.front.i];
+      if (fr && now < this.front.until && !this.ptr) {
+        // 내 모양이 가장 앞(카메라 쪽)에 오는 각도로 천천히 돌기
+        const target = Math.atan2(fr.x, fr.z) + Math.PI;
+        let d = target - this.view.yaw; d = Math.atan2(Math.sin(d), Math.cos(d));
+        this.view.yaw += d * (reduceMotion ? 1 : 0.05);
+        this.view.pitch += (0.2 - this.view.pitch) * 0.05;
+      } else if (!reduceMotion && !this.ptr && now > this.idleUntil) this.view.yaw += 0.0018;
+      this.step(now); this.fit(now); this.draw(now);
     }
     down(e) {
-      const { n, px, py } = this.hit(e); if (!n) return;
-      const [wx, wy] = this.toWorld(px, py);
-      this.drag = { n, x: wx, y: wy };
-      this.alpha = Math.max(this.alpha, 0.5);
+      this.ptr = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw: this.view.yaw, pitch: this.view.pitch, moved: false };
       try { this.cv.setPointerCapture(e.pointerId); } catch (err) { /* 무시 */ }
     }
     move(e) {
-      if (!this.drag) return;
-      const r = this.cv.getBoundingClientRect();
-      const [wx, wy] = this.toWorld(e.clientX - r.left, e.clientY - r.top);
-      this.drag.x = wx; this.drag.y = wy; this.alpha = Math.max(this.alpha, 0.3);
+      const p = this.ptr; if (!p || p.id !== e.pointerId) return;
+      const dx = e.clientX - p.x, dy = e.clientY - p.y;
+      if (Math.abs(dx) + Math.abs(dy) > 5) p.moved = true;
+      this.view.yaw = p.yaw + dx * 0.008;
+      if (e.pointerType === 'mouse') this.view.pitch = clamp(p.pitch + dy * 0.006, -0.9, 0.9);
     }
-    up() { this.drag = null; }
+    up(e) {
+      const p = this.ptr; this.ptr = null;
+      this.idleUntil = performance.now() + 2500;
+      if (!p || p.moved) return;
+      // 탭: 가장 가까운 모양의 힘 이름을 잠시 보여 줘요.
+      const r = this.cv.getBoundingClientRect();
+      const px = e.clientX - r.left, py = e.clientY - r.top;
+      const now = performance.now();
+      let best = null, bd = 26;
+      this.motifs.forEach((m, i) => {
+        if (now < m.born) return;
+        const P = this.project(m);
+        this.nodesOf(m, P).forEach((q) => { const d = Math.hypot(q[0] - px, q[1] - py); if (d < bd) { bd = d; best = i; } });
+      });
+      this.focus = best === null ? null : { i: best, until: now + 2600 };
+    }
+  }
+
+  function icon(kind, color) {
+    const g = geo(kind);
+    const one = mix(color, INK, 0.38);
+    const ls = g.links.map((l) => `<line x1="${g.pts[l.a].x.toFixed(3)}" y1="${g.pts[l.a].y.toFixed(3)}" x2="${g.pts[l.b].x.toFixed(3)}" y2="${g.pts[l.b].y.toFixed(3)}" stroke="${color}" stroke-width=".09" opacity="${(l.alpha || .9) * .8}"/>`).join('');
+    const cs = g.pts.map((p) => `<circle cx="${p.x.toFixed(3)}" cy="${p.y.toFixed(3)}" r=".2" fill="${p.one ? one : color}"/>`).join('');
+    return `<svg viewBox="-1.3 -1.3 2.6 2.6" aria-hidden="true">${ls}${cs}</svg>`;
   }
 
   function legend(el, data) {
@@ -205,11 +305,11 @@
     const total = TYPES.reduce((s, t) => s + (counts[t.id] || 0), 0);
     const rows = TYPES.filter((t) => t.id !== 'custom' || counts.custom).map((t) => {
       const n = counts[t.id] || 0; const pct = total ? Math.round((n / total) * 100) : 0;
-      return `<li><i style="background:${t.color}"></i><span>${t.short}</span><b>${n}</b><em style="--w:${pct}%"></em></li>`;
+      return `<li>${icon(t.id, t.color)}<span>${t.short}<small>${t.cap}</small></span><b>${n}</b><em style="--w:${pct}%"></em></li>`;
     }).join('');
-    el.innerHTML = `<p class="map-total">${total ? `지금까지 <b>${total}</b>명이 약속을 더했어요` : '아직 더해진 약속이 없어요. 첫 원이 되어 주세요.'}</p><ul class="map-legend">${rows}</ul>`;
+    el.innerHTML = `<p class="map-total">${total ? `지금까지 <b>${total}</b>명이 약속을 더했어요` : '아직 더해진 약속이 없어요. 첫 모양이 되어 주세요.'}</p><ul class="map-legend">${rows}</ul>`;
     return total;
   }
 
-  window.TSBUMap = { TYPES, load, add, Graph, legend };
+  window.TSBUMap = { TYPES, load, add, Graph, legend, icon };
 })();
