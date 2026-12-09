@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>THE SPACE BETWEEN US | 발표 (웹)</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <meta name="robots" content="noindex">
+  <link rel="stylesheet" href="/assets/css/pretendard.css">
+  <link rel="stylesheet" href="/assets/css/hahmlet.css">
+  <style>
+    :root {
+      --paper: #F4F3F9; --mist: #E4E6F5; --blue: #7E98CC; --violet: #7B5CC0; --violet-ink: #6A4DB0;
+      --ink: #263057; --ink-2: #59607F; --line: rgba(38, 48, 87, .14);
+      --serif: 'Hahmlet Variable', serif;
+      --sans: 'Pretendard Variable', Pretendard, sans-serif;
+      --padx: clamp(22px, 6.5vw, 128px);
+      --ease: cubic-bezier(.22, .8, .24, 1);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-snap-type: y proximity; scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); word-break: keep-all; -webkit-font-smoothing: antialiased; }
+    h1, h2, h3, p, figure { margin: 0; }
+    a { color: inherit; }
+
+    /* 상단 막대 */
+    .bar { position: fixed; inset: 0 0 auto; z-index: 30; display: flex; justify-content: space-between; align-items: center; padding: calc(12px + env(safe-area-inset-top)) var(--padx) 12px; background: linear-gradient(var(--paper) 55%, rgba(244, 243, 249, 0)); pointer-events: none; }
+    .bar > * { pointer-events: auto; }
+    .wm { font-weight: 800; font-size: 13px; letter-spacing: .04em; text-decoration: none; }
+    .bar-r { display: flex; gap: 8px; align-items: center; }
+    .count { font-size: 13px; color: var(--ink-2); font-variant-numeric: tabular-nums; min-width: 46px; text-align: right; }
+    .pill { font: inherit; font-size: 13px; font-weight: 700; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 7px 13px; cursor: pointer; }
+    .pill[aria-pressed='true'] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+    /* 오른쪽 점 내비게이션 (PC) */
+    .dots { position: fixed; right: 22px; top: 50%; transform: translateY(-50%); z-index: 25; display: none; flex-direction: column; gap: 12px; }
+    .dots a { width: 9px; height: 9px; border-radius: 50%; background: rgba(38, 48, 87, .18); display: block; transition: transform .2s, background .2s; }
+    .dots a.on { background: var(--ink); transform: scale(1.25); }
+    @media (min-width: 1024px) { .dots { display: flex; } }
+
+    /* 장(섹션) */
+    .sl { min-height: 100svh; padding: clamp(84px, 11vh, 120px) var(--padx) clamp(56px, 8vh, 96px); scroll-snap-align: start; display: flex; flex-direction: column; justify-content: center; position: relative; }
+    .sl + .sl { border-top: 1px solid var(--line); }
+    .chap { font-size: clamp(14px, 1.2vw, 18px); font-weight: 700; color: var(--ink-2); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: clamp(14px, 2vh, 24px); }
+    .chap .t { color: var(--blue); font-weight: 600; }
+    .up-tag { font-size: clamp(12px, 1vw, 14px); font-weight: 600; color: var(--violet-ink); border: 1.5px dashed rgba(106, 77, 176, .45); border-radius: 999px; padding: 4px 12px; }
+    .h2 { font-family: var(--serif); font-weight: 500; font-size: clamp(30px, 4.3vw, 62px); line-height: 1.3; letter-spacing: -.01em; }
+    .lead { font-size: clamp(16px, 1.45vw, 22px); line-height: 1.65; color: var(--ink-2); margin-top: clamp(12px, 1.6vh, 18px); max-width: 52em; }
+    .small { font-size: clamp(13px, 1vw, 15px); color: var(--ink-2); line-height: 1.6; }
+
+    /* 1 표지 */
+    #cover { display: grid; grid-template-columns: 1fr; align-content: center; gap: 8px; }
+    #cover h1 { font-weight: 800; font-size: clamp(46px, 8.4vw, 132px); line-height: .98; letter-spacing: -.025em; }
+    #cover .tag { font-family: var(--serif); font-size: clamp(20px, 2.6vw, 40px); margin-top: clamp(16px, 3vh, 36px); }
+    #cover .meta { margin-top: clamp(20px, 4vh, 56px); font-size: clamp(13px, 1.25vw, 19px); line-height: 1.7; color: var(--ink-2); }
+    #cover .meta b { color: var(--ink); }
+    .fieldbox { position: relative; width: min(100%, 620px); aspect-ratio: 4 / 3; margin: clamp(10px, 2vh, 20px) auto 0; }
+    .fieldbox svg { width: 100%; height: 100%; display: block; }
+    .fieldbox .hint { position: absolute; left: 0; right: 0; bottom: 2%; text-align: center; font-size: 13px; color: var(--ink-2); }
+    @media (min-width: 900px) { #cover { grid-template-columns: 1.05fr 1fr; align-items: center; gap: 40px; } .fieldbox { margin: 0; } }
+
+    /* 원 그림 */
+    .f-outer { fill: none; stroke: var(--blue); stroke-width: 1; }
+    .f-link { stroke: var(--blue); stroke-width: 1.6; stroke-linecap: round; }
+    .f-ring { fill: none; stroke: var(--ink); stroke-width: 1.6; }
+    .f-label { font-family: var(--sans); font-size: 12px; font-weight: 600; fill: var(--ink); paint-order: stroke; stroke: var(--paper); stroke-width: 4px; stroke-linejoin: round; }
+    .f-node { cursor: pointer; }
+
+    /* 2 문제의식 */
+    .two { display: grid; gap: clamp(28px, 5vw, 80px); }
+    @media (min-width: 900px) { .two { grid-template-columns: 1fr 1fr; align-items: start; } }
+    .q { font-family: var(--serif); font-weight: 500; font-size: clamp(24px, 3.2vw, 50px); line-height: 1.45; }
+    .then { margin-top: clamp(22px, 4vh, 52px); font-family: var(--serif); font-size: clamp(18px, 2.2vw, 34px); line-height: 1.5; padding-left: 18px; border-left: 3px solid var(--violet); }
+    .rows { border-top: 1px solid var(--line); }
+    .rows > div { display: grid; grid-template-columns: clamp(52px, 6vw, 96px) 1fr; gap: 16px; padding: clamp(16px, 2.6vh, 28px) 0; border-bottom: 1px solid var(--line); }
+    .rows b { font-size: clamp(17px, 1.7vw, 26px); }
+    .rows p { font-size: clamp(16px, 1.55vw, 23px); line-height: 1.5; }
+    .rows span { display: block; font-size: clamp(13px, 1.15vw, 17px); color: var(--ink-2); margin-top: 6px; }
+    .note { margin-top: 22px; font-size: clamp(13px, 1.1vw, 16px); line-height: 1.65; color: var(--ink-2); }
+
+    /* 3 공동체·장벽·역량 */
+    .cols { display: grid; gap: 14px; margin-top: clamp(20px, 3.4vh, 40px); }
+    @media (min-width: 900px) { .cols { grid-template-columns: 1fr 1.08fr 1.08fr; gap: 0; } .cols .col + .col { border-left: 1px solid var(--line); } .cols .col { padding: 0 clamp(20px, 2.6vw, 44px); } .cols .col:first-child { padding-left: 0; } }
+    @media (max-width: 899px) { .cols .col { background: rgba(255, 255, 255, .55); border: 1px solid var(--line); border-radius: 20px; padding: 20px; } }
+    .col h3 { font-size: clamp(14px, 1.2vw, 18px); font-weight: 700; color: var(--ink-2); margin-bottom: 12px; }
+    .col .big { font-family: var(--serif); font-size: clamp(22px, 2.3vw, 34px); line-height: 1.35; font-weight: 500; margin-bottom: 12px; }
+    .col p { font-size: clamp(14px, 1.3vw, 19px); line-height: 1.6; }
+    .col ul { list-style: none; padding: 0; margin: 0; }
+    .col li { font-size: clamp(15px, 1.4vw, 21px); padding: 10px 0; border-bottom: 1px solid var(--line); }
+    .col li small { display: block; font-size: clamp(12px, 1vw, 14px); color: var(--ink-2); margin-top: 2px; }
+    .key { margin-top: 16px; padding: 14px 18px; border-radius: 16px; background: var(--mist); font-size: clamp(13px, 1.15vw, 17px); line-height: 1.45; }
+    .key b { display: block; font-size: clamp(15px, 1.35vw, 20px); }
+
+    /* 4 소셜 액션: 움직이는 화면 */
+    .steps { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(220px, 1fr); gap: clamp(16px, 2.2vw, 36px); margin-top: clamp(20px, 3.4vh, 40px); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 8px; margin-inline: calc(var(--padx) * -1); padding-inline: var(--padx); scrollbar-width: none; }
+    .steps::-webkit-scrollbar { display: none; }
+    .step { scroll-snap-align: center; }
+    @media (min-width: 1100px) { .steps { grid-auto-flow: row; grid-template-columns: repeat(4, 1fr); overflow: visible; margin-inline: 0; padding-inline: 0; } }
+    @media (min-width: 1100px) {
+      #action { padding-top: clamp(72px, 9vh, 100px); padding-bottom: 32px; }
+      .steps .phone { width: min(100%, calc(40svh * .4625)); }
+      .act-head { display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: end; }
+      .act-head .try { margin-top: 0; display: grid; grid-template-columns: auto 1fr; gap: 18px; align-items: center; max-width: 440px; }
+    }
+    .phone { width: 100%; max-width: 300px; aspect-ratio: 468 / 1012; border-radius: clamp(26px, 2.6vw, 36px); overflow: hidden; border: 1.5px solid rgba(38, 48, 87, .2); box-shadow: 0 22px 50px rgba(38, 48, 87, .14); background: #fff; position: relative; }
+    .phone video, .phone img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .step .num { font-size: 13px; font-weight: 700; color: var(--blue); margin: 16px 0 4px; display: flex; gap: 8px; align-items: center; }
+    .step b { display: block; font-size: clamp(16px, 1.4vw, 21px); }
+    .step p { font-size: clamp(14px, 1.15vw, 17px); line-height: 1.55; color: var(--ink-2); margin-top: 4px; max-width: 300px; }
+    .swipe { font-size: 13px; color: var(--ink-2); margin-top: 10px; }
+    @media (min-width: 1100px) { .swipe { display: none; } }
+    .try { display: flex; flex-wrap: wrap; gap: 18px 28px; align-items: center; margin-top: clamp(22px, 3.6vh, 40px); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 50px; padding: 0 24px; border-radius: 999px; background: var(--ink); color: var(--paper); font-weight: 700; font-size: 15px; text-decoration: none; border: 0; cursor: pointer; font-family: inherit; }
+    .btn.ghost { background: transparent; color: var(--ink); border: 1px solid rgba(38, 48, 87, .3); }
+    .qr { width: 112px; height: 112px; padding: 8px; background: #fff; border-radius: 14px; display: none; }
+    .qr svg { width: 100%; height: 100%; display: block; }
+    @media (min-width: 900px) { .qr { display: block; } }
+
+    /* 5 배포와 반응 */
+    .ev { display: grid; gap: clamp(22px, 3vw, 56px); margin-top: clamp(20px, 3.4vh, 40px); }
+    @media (min-width: 1000px) { .ev { grid-template-columns: auto 1fr; align-items: start; } }
+    .stories { display: flex; gap: 14px; }
+    .stories figure { width: clamp(130px, 15vw, 230px); }
+    .shot { aspect-ratio: 560 / 994; border-radius: 22px; overflow: hidden; border: 1px solid rgba(38, 48, 87, .2); box-shadow: 0 16px 40px rgba(38, 48, 87, .14); background: #fff; }
+    .shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    figcaption { font-size: clamp(12px, 1vw, 15px); color: var(--ink-2); margin-top: 10px; line-height: 1.45; }
+    .stats { display: grid; grid-template-columns: repeat(3, 1fr); border-top: 1px solid var(--line); }
+    .stats div { padding: 16px 0 4px; }
+    .stats b { display: block; font-size: clamp(34px, 4.6vw, 64px); font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; }
+    .stats span { font-size: clamp(13px, 1.1vw, 16px); color: var(--ink-2); }
+    .dash { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 22px; }
+    .dash .img { border-radius: 14px; overflow: hidden; border: 1px solid rgba(38, 48, 87, .16); background: #fff; }
+    .dash img { width: 100%; display: block; }
+
+    /* 6 소속감 지도 */
+    .mapgrid { display: grid; gap: clamp(18px, 3vw, 48px); margin-top: clamp(18px, 3vh, 36px); }
+    @media (min-width: 1000px) { .mapgrid { grid-template-columns: 1.5fr 1fr; align-items: center; } }
+    #mapCanvas { display: block; width: 100%; height: clamp(320px, 56vh, 560px); border-radius: 26px; background: #fff; border: 1px solid var(--line); touch-action: pan-y; cursor: grab; }
+    .map-total { font-size: 15px; margin: 0 0 10px; }
+    .map-legend { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+    .map-legend li { display: grid; grid-template-columns: 28px 1fr 30px; gap: 12px; align-items: center; font-size: 14.5px; line-height: 1.35; position: relative; padding-bottom: 9px; }
+    .map-legend svg { width: 28px; height: 28px; display: block; }
+    .map-legend small { display: block; font-size: 12.5px; color: var(--ink-2); }
+    .map-legend b { text-align: right; font-variant-numeric: tabular-nums; }
+    .map-legend em { position: absolute; left: 40px; right: 0; bottom: 0; height: 3px; border-radius: 2px; background: var(--line); overflow: hidden; }
+    .map-legend em::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: var(--w); background: var(--ink); opacity: .55; }
+    .pick { margin-top: 18px; }
+    .pick p { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+    .pick .opts { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pick button { display: inline-flex; gap: 6px; align-items: center; font: inherit; font-size: 13.5px; padding: 7px 12px 7px 8px; border-radius: 999px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
+    .pick button svg { width: 20px; height: 20px; }
+    .pick button:disabled { opacity: .45; cursor: default; }
+
+    /* 7 맺음 */
+    #closing { align-items: center; text-align: center; }
+    #closing .fieldbox { width: min(100%, 480px); }
+    .msg { font-family: var(--serif); font-weight: 500; font-size: clamp(19px, 2.6vw, 40px); line-height: 1.7; margin-top: clamp(8px, 2vh, 24px); }
+    .msg span { color: var(--violet-ink); }
+    .by { margin-top: 18px; font-size: 14px; color: var(--ink-2); }
+
+    /* 부록 */
+    .appx { font-size: 14px; font-weight: 700; color: var(--blue); }
+    .lm { margin-top: clamp(16px, 3vh, 32px); border-top: 1px solid var(--line); }
+    .lm > div { display: grid; grid-template-columns: 1fr; gap: 4px; padding: 13px 0; border-bottom: 1px solid var(--line); font-size: clamp(14px, 1.3vw, 19px); line-height: 1.5; }
+    @media (min-width: 760px) { .lm > div { grid-template-columns: clamp(150px, 18vw, 260px) 1fr; gap: 24px; } }
+    .lm dt { font-weight: 700; }
+    .lm dt small { display: block; font-weight: 500; font-size: 13px; color: var(--ink-2); }
+    .lm dd { margin: 0; }
+    .three { display: grid; gap: 22px; margin-top: clamp(18px, 3vh, 40px); }
+    @media (min-width: 900px) { .three { grid-template-columns: repeat(3, 1fr); gap: 48px; } }
+    .three h3 { font-size: clamp(16px, 1.5vw, 22px); margin-bottom: 10px; }
+    .three ul { margin: 0; padding-left: 20px; }
+    .three li { font-size: clamp(14px, 1.25vw, 18px); line-height: 1.55; margin-bottom: 10px; }
+
+    /* 대본 */
+    .notes { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(980px, calc(100vw - 28px)); background: rgba(38, 48, 87, .94); color: #F4F3F9; border-radius: 18px; padding: 14px 20px; font-size: clamp(14px, 1.2vw, 18px); line-height: 1.6; z-index: 40; display: none; }
+    .notes.on { display: block; }
+    .notes small { display: block; font-size: 12px; opacity: .7; margin-bottom: 4px; }
+
+    :focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; }
+  </style>
+</head>
+<body>
+<header class="bar">
+  <a class="wm" href="#cover">THE SPACE BETWEEN US</a>
+  <div class="bar-r"><span class="count" id="count">1 / 9</span><button class="pill" id="noteBtn" aria-pressed="false">대본</button></div>
+</header>
+<nav class="dots" id="dots" aria-label="장 이동"></nav>
+
+<main>
+  <!-- 1 표지 -->
+  <section class="sl" id="cover" data-title="표지" data-note="안녕하세요. 'THE SPACE BETWEEN US', 같은 원 안에서 다른 거리를 느끼는 순간에 대한 캠페인입니다.">
+    <div>
+      <h1>THE SPACE<br>BETWEEN US</h1>
+      <p class="tag">같은 원 안에서, 다른 거리를 느끼다.</p>
+      <p class="meta"><b>Social Action Project</b><br>Psychology of Trauma, Week 13 Capacity Building of Our Communities<br>임수연 · 2026년 12월 9일</p>
+    </div>
+    <div class="fieldbox"><svg id="fCover" aria-label="다섯 원과 조금 떨어진 한 원"></svg><p class="hint">원을 눌러 보세요</p></div>
+  </section>
+
+  <!-- 2 문제의식 -->
+  <section class="sl" id="problem" data-title="문제의식" data-note="분명 그 공동체에 속해 있는데 바깥에 있는 것처럼 느낀 적 있으신가요? 그리고 혹시 나도 모르게 누군가에게 그런 순간을 만든 적은 없을까요?">
+    <p class="chap">1 <span class="t">문제의식</span></p>
+    <div class="two">
+      <div>
+        <p class="q">나는 분명 그 공동체의 구성원이었다. 그런데 왜 때때로 바깥에 있는 것처럼 느꼈을까?</p>
+        <p class="then">그리고, 혹시 나도 누군가에게 그런 순간을 만들어준 적은 없을까?</p>
+      </div>
+      <div>
+        <div class="rows">
+          <div><b>가족</b><p>다수와 다른 마음이 ‘예민함’으로 여겨질 때<span>정서적 비인정, 참여 기회의 배제</span></p></div>
+          <div><b>친구</b><p>나 없이 쌓인 추억 사이에 앉아 있을 때<span>관계적 배제, 친밀도의 차이</span></p></div>
+          <div><b>직장</b><p>모두를 챙기는 자리에서 정작 혼자일 때<span>역할적 고립, 관계적 신뢰의 어려움</span></p></div>
+        </div>
+        <p class="note">모든 소외를 트라우마로 보지는 않는다. 다만 사회적 지지는 트라우마 이후 회복을 돕는 중요한 보호 요인이고, 소외가 쌓이면 마음을 표현하고 도움을 청하는 길, 곧 그 지지에 닿는 길이 좁아질 수 있다.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 공동체·장벽·역량 -->
+  <section class="sl" id="community" data-title="공동체" data-note="단톡방으로 이어진 관계 공동체에서, 의도 없이 생기는 소외를 장벽으로 보고, 서로를 알아차리고 잇는 관계적 포용 역량을 키우고자 했습니다.">
+    <p class="chap">2 <span class="t">공동체, 장벽, 키울 역량</span></p>
+    <h2 class="h2">의도가 없어도, 소외는 일어난다.</h2>
+    <p class="lead">평소 묻힌 말을 알아차리는 공동체가, 힘든 일이 닥쳤을 때 누구도 혼자 두지 않는 공동체가 된다.</p>
+    <div class="cols">
+      <div class="col">
+        <h3>Community</h3>
+        <p class="big">단톡방으로 이어진<br>관계 기반 공동체</p>
+        <p>가족, 친구, 직장 팀. 세 관계 모두 단톡방이라는 같은 공간을 가진다. 소외가 일어나는 곳도, 다시 잇는 곳도 그 대화방이다. 변화의 주체는 구성원 모두.</p>
+      </div>
+      <div class="col">
+        <h3>Barriers</h3>
+        <ul>
+          <li>보이지 않는 배제<small>Invisible exclusion</small></li>
+          <li>다수가 기준이 되는 문화<small>Majority norm</small></li>
+          <li>관계와 역할의 비대칭<small>Relational asymmetry</small></li>
+          <li>자기표현의 위축<small>Silencing</small></li>
+        </ul>
+        <div class="key"><b>의도와 영향 사이의 간극</b>Intent–Impact Gap</div>
+      </div>
+      <div class="col">
+        <h3>Capacity</h3>
+        <ul>
+          <li>마음을 알아차리기<small>Compassionate</small></li>
+          <li>판단에 앞서 듣기<small>Supportive</small></li>
+          <li>정보와 기회를 나누기<small>Connected</small></li>
+          <li>선택을 존중하기<small>Empowering</small></li>
+        </ul>
+        <div class="key"><b>관계적 포용 역량</b>Relational Inclusion Capacity</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 소셜 액션 -->
+  <section class="sl" id="action" data-title="캠페인" data-note="참여자는 단톡방에서 답장을 고르다가, 반전으로 하린의 화면에서 같은 대화를 다시 보고, 놓친 순간으로 돌아가 하린에게 직접 말을 건넵니다.">
+    <div class="act-head">
+      <div>
+        <p class="chap">3 <span class="t">Social Action</span></p>
+        <h2 class="h2">반전이 있는 단톡방 이야기</h2>
+        <p class="lead">참여자는 친구 다섯 명의 단톡방 한가운데에서 이야기를 시작한다. 화면 속 장면은 실제 체험을 녹화한 것이다.</p>
+      </div>
+      <div class="try">
+      <div class="qr" id="qr" aria-label="체험 페이지 QR 코드"></div>
+      <div>
+        <a class="btn" href="https://the-space-between-us-lilac.vercel.app/" target="_blank" rel="noopener">직접 체험하기</a>
+        <p class="small" style="margin-top:10px">공개 주소는 12월 8일 제출 버전이에요. ‘업데이트’ 표시 기능은 공개 전 점검 중이에요.</p>
+      </div>
+    </div>
+      </div>
+    <div class="steps">
+      <div class="step">
+        <div class="phone"><video data-src="/slides/web/clip-chat.mp4" poster="/slides/web/clip-chat.jpg" muted loop playsinline preload="none" aria-label="대화방에서 답장을 고르는 장면"></video></div>
+        <p class="num">1 대화방</p><b>무리 안쪽에서</b><p>답장을 고르는 동안, 위쪽 그림에서 하린의 원이 조용히 멀어진다.</p>
+      </div>
+      <div class="step">
+        <div class="phone"><video data-src="/slides/web/clip-reveal.mp4" poster="/slides/web/clip-reveal.jpg" muted loop playsinline preload="none" aria-label="반전 후 하린의 밤 화면으로 바뀌는 장면"></video></div>
+        <p class="num">2 반전</p><b>하린의 화면, 밤 11시</b><p>같은 대화를 하린의 화면으로 다시 본다. 내가 고른 답장에 따라 하린의 속마음이 달라진다.</p>
+      </div>
+      <div class="step">
+        <div class="phone"><video data-src="/slides/web/clip-moment.mp4" poster="/slides/web/clip-moment.jpg" muted loop playsinline preload="none" aria-label="놓친 순간으로 돌아가 하린에게 답장하는 장면"></video></div>
+        <p class="num">3 다시, 그 순간</p><b>직접 말을 건넨다</b><p>놓친 순간으로 돌아가 하린에게 답장을 보내고, 하린의 답을 받는다.</p>
+      </div>
+      <div class="step">
+        <div class="phone"><video data-src="/slides/web/clip-link.mp4" poster="/slides/web/clip-link.jpg" muted loop playsinline preload="none" aria-label="하린의 원을 끌어 무리와 잇는 장면"></video></div>
+        <p class="num">4 하린의 원 잇기 <span class="up-tag">업데이트</span></p><b>손으로 잇는다</b><p>마지막엔 하린의 원을 직접 끌어 무리 곁에 놓는다. 다섯 원이 한 원 위에서 이어진다.</p>
+      </div>
+    </div>
+    <p class="swipe">옆으로 넘겨 다음 장면 보기</p>
+</section>
+
+  <!-- 5 배포와 반응 -->
+  <section class="sl" id="delivery" data-title="배포" data-note="개인 인스타그램 스토리로 관계망에 배포했고, 지금까지 22명이 방문했습니다.">
+    <p class="chap">4 <span class="t">Delivery</span></p>
+    <h2 class="h2">개인 인스타그램 스토리로<br>관계망에 배포했다</h2>
+    <div class="ev">
+      <div class="stories">
+        <figure><div class="shot"><img src="/assets/img/slides/evidence-story1.jpg" alt="인스타그램 스토리 1, 질문 장면" loading="lazy"></div><figcaption>스토리 1 · 질문으로 말 걸기</figcaption></figure>
+        <figure><div class="shot"><img src="/assets/img/slides/evidence-story2.jpg" alt="인스타그램 스토리 2, 초대 장면과 링크 스티커" loading="lazy"></div><figcaption>스토리 2 · 초대와 링크 스티커</figcaption></figure>
+      </div>
+      <div>
+        <div class="stats">
+          <div><b data-count="22">22</b><span>방문자</span></div>
+          <div><b data-count="54">54</b><span>페이지 조회</span></div>
+          <div><b data-count="33" data-suffix="%">33%</b><span>이탈률</span></div>
+        </div>
+        <p class="small" style="margin-top:10px">Vercel Web Analytics 기준, 12월 9일 수업 전 (12월 8일 배포 후 누적)</p>
+        <div class="dash">
+          <figure><div class="img"><img src="/assets/img/slides/evidence-deploy.jpg" alt="Vercel 배포 정보, 공개 주소와 Ready 상태" loading="lazy"></div><figcaption>공개 주소 배포 완료 (Ready)</figcaption></figure>
+          <figure><div class="img"><img src="/assets/img/slides/evidence-analytics.jpg" alt="Vercel Analytics 방문 집계 화면" loading="lazy"></div><figcaption>Web Analytics 방문 집계 (12월 8일 밤 화면)</figcaption></figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6 소속감 지도 -->
+  <section class="sl" id="map" data-title="소속감 지도" data-note="제출 이후에는 하린의 원을 직접 끌어 잇는 단계와, 실천 약속이 모양 그대로 이어지는 소속감 지도를 더하고 있습니다.">
+    <p class="chap">5 <span class="t">Update</span><span class="up-tag">제출 이후 업데이트 · 공개 전 점검 중</span></p>
+    <h2 class="h2">실천 약속이 모양 그대로 이어지는 소속감 지도</h2>
+    <p class="lead">체험을 마친 사람이 원할 때만 자신의 약속을 익명으로 더한다. 약속은 실천 약속 화면의 원 모양 그대로 놓이고, 앞서 더해진 약속들과 선으로 이어진다.</p>
+    <div class="mapgrid">
+      <canvas id="mapCanvas" aria-label="실천 약속 모양들이 서로 이어진 지도(예시 데이터)"></canvas>
+      <div>
+        <div id="mapLegend"></div>
+        <div class="pick">
+          <p>약속 하나를 골라 지도에 더해 보세요</p>
+          <div class="opts" id="pick"></div>
+          <p class="small" style="margin-top:10px;font-weight:400">예시 데이터로 만든 지도예요. 여기서 더한 약속은 저장되지 않아요. 옆으로 끌면 돌아가고, 모양을 누르면 어떤 힘인지 보여요.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7 맺음 -->
+  <section class="sl" id="closing" data-title="맺음" data-note="어떤 공동체에 속해 있어도 때때로 외로움을 느낄 수 있습니다. 그리고 우리는 나도 모르게 그런 순간을 만들기도 합니다. 소속감은 공동체가 함께 만들어가는 경험입니다. 감사합니다.">
+    <div class="fieldbox"><svg id="fClose" aria-label="한 원 위에 이어진 다섯 원"></svg></div>
+    <p class="msg">어떤 공동체에 속해 있어도 때때로 외로움을 느낄 수 있습니다.<br><span>그리고 우리는 나도 모르게, 누군가에게 그런 순간을 만들기도 합니다.</span><br>소속감은 공동체가 함께 만들어가는 경험입니다.</p>
+    <p class="by">THE SPACE BETWEEN US · 임수연</p>
+  </section>
+
+  <!-- 부록 A -->
+  <section class="sl" id="logic" data-title="부록 A" data-note="(부록, 질문이 오면) 로직모델입니다. 기대 변화는 아직 검증된 효과가 아니라 기대하는 변화로 두었습니다.">
+    <p class="appx">부록 A</p>
+    <h2 class="h2" style="margin-top:8px">로직모델</h2>
+    <dl class="lm">
+      <div><dt>Problem</dt><dd>단톡방으로 이어진 관계 기반 공동체 안의 보이지 않는 소외</dd></div>
+      <div><dt>Input</dt><dd>개인 경험, 트라우마·공동체 회복탄력성 개념, 디지털 콘텐츠 제작 역량, 관계망</dd></div>
+      <div><dt>Activity</dt><dd>배경 장면과 반전 구조의 단톡방 스토리, 관점 전환, 직접 말 걸기 연습, 실천 약속과 안부 한 줄</dd></div>
+      <div><dt>Output</dt><dd>캠페인 페이지, 방문·반전·완료 수, 실천 카드와 안부 공유</dd></div>
+      <div><dt>Short-term<small>기대 변화</small></dt><dd>소외가 생기는 상황과 나의 행동이 미칠 영향에 대한 인식</dd></div>
+      <div><dt>Intermediate<small>기대 변화</small></dt><dd>경청, 감정 인정, 정보 공유, 참여 기회 제공 행동의 증가</dd></div>
+      <div><dt>Long-term<small>기대 변화</small></dt><dd>소속감과 사회적 지지에 더 쉽게 닿는 회복탄력적인 공동체</dd></div>
+    </dl>
+    <p class="small" style="margin-top:14px">Outcome과 Impact는 기대하는 변화이며, 검증된 효과가 아니다.</p>
+  </section>
+
+  <!-- 부록 B -->
+  <section class="sl" id="ethics" data-title="부록 B" data-note="(부록, 질문이 오면) 설계 장치와 윤리적 고려, 다음 단계입니다.">
+    <p class="appx">부록 B</p>
+    <h2 class="h2" style="margin-top:8px">설계 원칙, 윤리적 고려, 다음 단계</h2>
+    <div class="three">
+      <div><h3>설계 장치</h3><ul>
+        <li>반전과 관점 전환: 무리 안쪽에서 대화한 뒤, 같은 대화를 하린의 화면으로 다시 본다</li>
+        <li>개인화된 결과: 내가 고른 답장에 따라 하린의 속마음과 원의 거리가 달라진다</li>
+        <li>직접 말 걸기: 놓친 순간으로 돌아가 하린에게 답장을 직접 써 본다</li>
+        <li>작은 실천: 약속마다 다른 원의 모양, 떠오르는 사람에게 안부 한 줄</li></ul></div>
+      <div><h3>윤리적 고려</h3><ul>
+        <li>정답 맞히기나 공감 능력 진단이 아니다</li>
+        <li>선택과 직접 쓴 문장은 저장·전송하지 않고, 방문 수만 익명 집계</li>
+        <li>장면은 누구도 특정되지 않도록 각색</li>
+        <li>참여자를 탓하지 않도록 ‘의도는 없었다’는 관점을 함께 제시</li>
+        <li>언제든 멈출 수 있고, 개인 경험 입력을 요구하지 않는다</li></ul></div>
+      <div><h3>한계와 다음 단계</h3><ul>
+        <li>효과는 아직 검증되지 않았다</li>
+        <li>배포 후 반응(방문 22명)을 리플렉션에 반영</li>
+        <li>사전·사후 탐색 문항으로 인식 변화 살펴보기</li>
+        <li>업데이트 버전 공개: 하린의 원 잇기, 소속감 지도(원할 때만, 약속의 종류와 시각만 익명 저장)</li></ul></div>
+    </div>
+  </section>
+</main>
+
+<div class="notes" id="notes" aria-live="polite"></div>
+
+<script src="/slides/web/field.js"></script>
+<script src="/slides/web/map.js"></script>
+<script src="/assets/js/qrcode.js"></script>
+<script>
+(() => {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const F = window.TSBUField;
+  const SITE = 'https://the-space-between-us-lilac.vercel.app';
+
+  /* 표지와 맺음: 살아 움직이는 원 그림 (누르면 흔들려요) */
+  const cover = new F.Field(document.getElementById('fCover'));
+  const apart = () => F.cluster({ size: 6, distance: 0.72, dash: 1 });
+  const together = () => F.ring({ size: 6 });
+  cover.set(apart(), { duration: 1400 });
+  if (!reduce) {
+    let t = false;
+    setInterval(() => { if (document.hidden) return; t = !t; cover.set(t ? together() : apart(), { duration: 1800 }); if (t) setTimeout(() => cover.pokeAll && cover.pokeAll(0.6), 1700); }, 4200);
+  }
+  const close = new F.Field(document.getElementById('fClose'));
+  close.set(F.ring({ size: 5 }), { duration: 1400 });
+
+  /* QR */
+  try {
+    const qr = qrcode(0, 'M'); qr.addData(SITE + '/'); qr.make();
+    const n = qr.getModuleCount(); let d = '';
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) d += `M${c},${r}h1v1h-1z`;
+    document.getElementById('qr').innerHTML = `<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges"><path d="${d}" fill="#263057"/></svg>`;
+  } catch (e) { /* QR 없이도 버튼으로 이동 가능 */ }
+
+  /* 녹화 영상: 화면에 보일 때만 재생 */
+  const vids = [...document.querySelectorAll('video[data-src]')];
+  const vo = new IntersectionObserver((es) => es.forEach((e) => {
+    const v = e.target;
+    if (e.isIntersecting) { if (!v.src) v.src = v.dataset.src; if (!reduce) v.play().catch(() => {}); }
+    else v.pause();
+  }), { threshold: 0.35 });
+  vids.forEach((v) => { if (reduce) v.controls = true; vo.observe(v); });
+
+  /* 소속감 지도: 예시 데이터 */
+  const seq = 'offer look feel ask look offer feel feel look ask offer feel look custom ask feel look offer feel ask look feel'.split(' ');
+  const base = Date.UTC(2026, 11, 8, 14, 0, 0);
+  const sample = { recent: seq.map((t, i) => ({ t, ts: base + i * 2700000 + (i * 7919) % 60000 })), counts: {} };
+  sample.recent.forEach((p) => { sample.counts[p.t] = (sample.counts[p.t] || 0) + 1; });
+  const M = window.TSBUMap;
+  const graph = new M.Graph(document.getElementById('mapCanvas'), { bg: '#FFFFFF' });
+  const legendEl = document.getElementById('mapLegend');
+  let started = false;
+  function drawLegend(data) {
+    M.legend(legendEl, data);
+    const total = data.recent.length;
+    legendEl.querySelector('.map-total').innerHTML = `예시 데이터 <b>${total}</b>개의 약속`;
+  }
+  drawLegend(sample);
+  new IntersectionObserver((es) => { if (es[0].isIntersecting && !started) { started = true; graph.setData(sample); } }, { threshold: 0.3 }).observe(document.getElementById('mapCanvas'));
+  const pick = document.getElementById('pick');
+  pick.innerHTML = M.TYPES.filter((t) => t.id !== 'custom').map((t) => `<button data-t="${t.id}">${M.icon(t.id, t.color)}${t.short}</button>`).join('');
+  pick.addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-t]'); if (!b) return;
+    const me = { t: b.dataset.t, ts: Date.now() };
+    sample.recent = sample.recent.concat(me);
+    sample.counts[me.t] = (sample.counts[me.t] || 0) + 1;
+    if (!started) started = true;
+    graph.setData(sample, me.ts);
+    drawLegend(sample);
+    pick.querySelectorAll('button').forEach((x) => { x.disabled = true; });
+  });
+
+  /* 장 이동, 대본, 숫자 */
+  const secs = [...document.querySelectorAll('.sl')];
+  const dots = document.getElementById('dots');
+  dots.innerHTML = secs.map((s, i) => `<a href="#${s.id}" aria-label="${i + 1}. ${s.dataset.title}"></a>`).join('');
+  const dotEls = [...dots.children];
+  const count = document.getElementById('count');
+  const notes = document.getElementById('notes');
+  const noteBtn = document.getElementById('noteBtn');
+  let cur = 0;
+  function setCur(i) {
+    cur = i;
+    count.textContent = `${i + 1} / ${secs.length}`;
+    dotEls.forEach((d, k) => d.classList.toggle('on', k === i));
+    notes.innerHTML = `<small>대본 ${i + 1} / ${secs.length} · ${secs[i].dataset.title}</small>${secs[i].dataset.note || ''}`;
+  }
+  const so = new IntersectionObserver((es) => {
+    es.forEach((e) => { if (e.isIntersecting) setCur(secs.indexOf(e.target)); });
+  }, { rootMargin: '-45% 0px -45% 0px' });
+  secs.forEach((s) => so.observe(s));
+  setCur(0);
+  const go = (i) => secs[Math.max(0, Math.min(secs.length - 1, i))].scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' });
+  function toggleNotes() { const on = notes.classList.toggle('on'); noteBtn.setAttribute('aria-pressed', on); }
+  noteBtn.addEventListener('click', toggleNotes);
+  document.addEventListener('keydown', (e) => {
+    if (e.target.closest('input, textarea')) return;
+    if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); go(cur + 1); }
+    else if (['ArrowLeft', 'ArrowUp', 'PageUp'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+    else if (e.key === 'Home') go(0);
+    else if (e.key === 'End') go(secs.length - 1);
+    else if (e.key === 'n' || e.key === 'N') toggleNotes();
+    else if (e.key === 'f' || e.key === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); }
+  });
+
+  /* 숫자가 올라가는 효과 */
+  const nums = [...document.querySelectorAll('[data-count]')];
+  const no = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting || reduce) return;
+    const el = e.target; no.unobserve(el);
+    const to = Number(el.dataset.count), suf = el.dataset.suffix || ''; const t0 = performance.now();
+    (function tick(t) { const k = Math.min(1, (t - t0) / 900); el.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))) + suf; if (k < 1) requestAnimationFrame(tick); })(t0);
+  }), { threshold: 0.6 });
+  nums.forEach((n) => no.observe(n));
+})();
+</script>
+</body>
+</html>
