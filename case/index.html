@@ -213,9 +213,9 @@
         <div>
           <p>개인 인스타그램 스토리와 카카오톡으로 관계망에 공유했어요. 체험을 마친 사람은 실천 카드와 안부 한 줄로 또 다른 사람에게 닿을 수 있어요.</p>
           <div class="stats">
-            <div><b data-stat="visitors">—</b><span>방문</span></div>
-            <div><b data-stat="reveal">—</b><span>반전까지</span></div>
-            <div><b data-stat="completed">—</b><span>체험 완료</span></div>
+            <div><b data-stat="visitors">—</b><span>방문자</span></div>
+            <div><b data-stat="views">—</b><span>페이지 조회</span></div>
+            <div><b data-stat="bounce">—</b><span>이탈률</span></div>
           </div>
           <p class="note" id="statNote"></p>
         </div>
@@ -239,7 +239,8 @@
     </div>
   </section>
 
-  <section>
+  <!-- 배운 점: 수연님이 자기 말로 다듬은 뒤 hidden을 지우면 다시 보여요 -->
+  <section hidden>
     <div class="grid-head">
       <h2>배운 점</h2>
       <div>
@@ -283,8 +284,8 @@
 <script src="/assets/js/map.js"></script>
 <script>
   /* 반응 숫자: 갱신할 때 여기만 고치면 됩니다 (null이면 — 표시) */
-  const RESULTS = { visitors: null, reveal: null, completed: null, note: 'Vercel Web Analytics 기준, 집계 후 갱신 예정' };
-  Object.keys(RESULTS).forEach((k) => { const el = document.querySelector(`[data-stat="${k}"]`); if (el && RESULTS[k] !== null) el.textContent = Number(RESULTS[k]).toLocaleString('ko-KR'); });
+  const RESULTS = { visitors: 22, views: 54, bounce: '33%', note: 'Vercel Web Analytics 기준, 12월 9일 (12월 8일 배포 후 누적)' };
+  Object.keys(RESULTS).forEach((k) => { const el = document.querySelector(`[data-stat="${k}"]`); if (el && RESULTS[k] !== null) el.textContent = typeof RESULTS[k] === 'string' ? RESULTS[k] : Number(RESULTS[k]).toLocaleString('ko-KR'); });
   document.getElementById('statNote').textContent = RESULTS.note;
 
   const F = window.TSBUField;
