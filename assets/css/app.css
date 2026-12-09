@@ -384,7 +384,16 @@ a.btn { text-decoration: none; }
   .result-title { font-size: 34px; }
   .reveal-title { font-size: 34px; }
   .message p.line { font-size: 26px; }
-  .sheet { border-radius: 26px; margin-bottom: 4vh; }
+  .scrim { align-items: center; padding: 4vh 24px; }
+  .sheet {
+    max-width: 600px; max-height: 86vh; border-radius: 28px;
+    padding: 40px 48px 34px; box-shadow: 0 24px 60px rgba(20, 24, 50, .18);
+    scrollbar-width: thin; scrollbar-color: rgba(38, 48, 87, .25) transparent;
+  }
+  .sheet h2 { font-size: 26px; margin-bottom: 16px; }
+  .sheet h3 { margin-top: 28px; }
+  .sheet p, .sheet li { font-size: 15.5px; line-height: 1.75; }
+  .sheet .btns { margin-top: 26px; }
 }
 
 /* ---------- 업그레이드: 메신저 디테일 ---------- */
