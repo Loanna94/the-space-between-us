@@ -284,7 +284,7 @@
 <script src="/assets/js/map.js"></script>
 <script>
   /* 반응 숫자: 갱신할 때 여기만 고치면 됩니다 (null이면 — 표시) */
-  const RESULTS = { visitors: 22, views: 54, bounce: '33%', note: 'Vercel Web Analytics 기준, 12월 9일 (12월 8일 배포 후 누적)' };
+  const RESULTS = { visitors: 23, views: 81, bounce: '35%', note: 'Vercel Web Analytics 기준, 12월 9일 저녁 (12월 8일 배포 후 누적). 23명 중 14명이 이야기를 시작했고 11명이 끝까지 체험했어요. 15명은 인스타그램 스토리로 들어왔어요.' };
   Object.keys(RESULTS).forEach((k) => { const el = document.querySelector(`[data-stat="${k}"]`); if (el && RESULTS[k] !== null) el.textContent = typeof RESULTS[k] === 'string' ? RESULTS[k] : Number(RESULTS[k]).toLocaleString('ko-KR'); });
   document.getElementById('statNote').textContent = RESULTS.note;
 

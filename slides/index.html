@@ -92,6 +92,15 @@
     .stats b { display: block; font-size: 54px; font-weight: 700; color: var(--forest); line-height: 1.1; font-variant-numeric: tabular-nums; }
     .stats span { font-size: 21px; color: var(--ink-2); }
     .stats-note { font-size: 19px; color: var(--ink-2); margin-top: 12px; }
+    .flow { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; margin-top: 30px; padding: 22px 26px; border-radius: 22px; background: var(--mist); }
+    .flow div { display: flex; align-items: baseline; gap: 8px; }
+    .flow b { font-size: 36px; font-weight: 700; color: var(--forest); font-variant-numeric: tabular-nums; }
+    .flow span { font-size: 20px; color: var(--ink); }
+    .flow i { font-style: normal; font-size: 24px; color: var(--ink-2); }
+    .flow p { width: 100%; font-size: 19px; color: var(--ink-2); }
+    .next { border-radius: 18px; border: 1.5px dashed rgba(106, 77, 176, .5); padding: 22px 24px; align-self: start; }
+    .next b { display: block; font-size: 23px; color: var(--violet-ink, #6A4DB0); margin-bottom: 8px; }
+    .next p { font-size: 21px; line-height: 1.5; color: var(--ink); }
 
 
     /* 4-2 배포 증거 */
@@ -117,7 +126,7 @@
     .ev-stories figcaption { font-size: 22px; color: var(--ink); margin-top: 16px; }
     .ev-dash { border-radius: 18px; overflow: hidden; border: 1.5px solid rgba(38, 48, 87, .18); box-shadow: 0 20px 50px rgba(38, 48, 87, .12); background: #fff; }
     .ev-dash img { width: 100%; display: block; }
-    .ev-dashes { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 34px; }
+    .ev-dashes { display: grid; grid-template-columns: 1.25fr 1fr; gap: 24px; margin-top: 28px; }
     .ev-dashes figure { margin: 0; }
     .ev-dashes figcaption { font-size: 21px; color: var(--ink-2); margin-top: 12px; }
 
@@ -155,7 +164,7 @@
 <div class="deck" id="deck">
 
   <!-- 1. 표지 -->
-  <section class="slide" id="s1" data-note="안녕하세요. 'THE SPACE BETWEEN US', 같은 원 안에서 다른 거리를 느끼는 순간에 대한 캠페인입니다.">
+  <section class="slide" id="s1" data-note="안녕하세요. 같은 원 안에서 다른 거리를 느끼는 순간을 다룬 캠페인, 'THE SPACE BETWEEN US'입니다.">
     <div>
       <h1 class="big">THE SPACE<br>BETWEEN US</h1>
       <p class="tag">같은 원 안에서, 다른 거리를 느끼다.</p>
@@ -164,34 +173,17 @@
     <div data-field="intro" style="width:760px;height:570px"></div>
   </section>
 
-  <!-- 2. 문제의식 -->
-  <section class="slide" id="s2" data-note="분명 그 공동체에 속해 있는데 바깥에 있는 것처럼 느낀 적 있으신가요? 그리고 혹시 나도 모르게 누군가에게 그런 순간을 만든 적은 없을까요?">
-    <div>
-      <p class="h-chapter">1 <span class="t">문제의식</span></p>
-      <p class="q">나는 분명 그 공동체의<br>구성원이었다. 그런데 왜<br>때때로 바깥에 있는 것처럼<br>느꼈을까?</p>
-      <p class="then">그리고, 혹시 나도 누군가에게<br>그런 순간을 만들어준 적은 없을까?</p>
-    </div>
-    <div style="padding-top:62px">
-      <div class="rows">
-        <div><b>가족</b><p>다수와 다른 마음이 ‘예민함’으로 여겨질 때<span>정서적 비인정, 참여 기회의 배제</span></p></div>
-        <div><b>친구</b><p>나 없이 쌓인 추억 사이에 앉아 있을 때<span>관계적 배제, 친밀도의 차이</span></p></div>
-        <div><b>직장</b><p>모두를 챙기는 자리에서 정작 혼자일 때<span>역할적 고립, 관계적 신뢰의 어려움</span></p></div>
-      </div>
-      <p class="muted" style="font-size:23px;line-height:1.55;margin-top:30px">모든 소외를 트라우마로 보지는 않는다. 다만 사회적 지지는 트라우마 이후 회복을 돕는 중요한 보호 요인이고, 소외가 쌓이면 마음을 표현하고 도움을 청하는 길, 곧 그 지지에 닿는 길이 좁아질 수 있다.</p>
-    </div>
-  </section>
-
   <!-- 3. 공동체와 역량 -->
-  <section class="slide" id="s3" data-note="단톡방으로 이어진 관계 공동체에서, 의도 없이 생기는 소외를 장벽으로 보고, 서로를 알아차리고 잇는 관계적 포용 역량을 키우고자 했습니다.">
-    <p class="h-chapter">2 <span class="t">공동체, 장벽, 키울 역량</span></p>
+  <section class="slide" id="s3" data-note="대상 공동체는 가족, 친구, 직장 팀처럼 단톡방으로 이어진 관계 공동체입니다. 구성원 모두가 대상이지만, 특히 나도 모르게 누군가를 바깥에 둘 수 있는 '무리 안쪽'의 사람들을 타깃으로 잡았고, 제 인스타그램 관계망에서 시작했습니다. 키우고 싶은 역량은 관계적 포용 역량, 곧 마음을 알아차리고, 짐작 전에 묻고, 정보와 기회를 나누고, 선택을 존중하는 힘입니다.">
+    <p class="h-chapter">1 <span class="t">공동체와 대상, 키울 역량</span></p>
     <h2 class="h2">의도가 없어도, 소외는 일어난다.</h2>
     <p class="body muted" style="margin-top:14px;font-size:27px">평소 묻힌 말을 알아차리는 공동체가, 힘든 일이 닥쳤을 때 누구도 혼자 두지 않는 공동체가 된다.</p>
     <div class="cols">
       <div class="col">
         <h3>Community</h3>
         <p class="lead">단톡방으로 이어진<br>관계 기반 공동체</p>
-        <p class="body">가족, 친구, 직장 팀. 세 관계 모두 단톡방이라는 같은 공간을 가진다. 소외가 일어나는 곳도, 다시 잇는 곳도 그 대화방이다. 변화의 주체는 구성원 모두.</p>
-        <p class="body muted" style="margin-top:18px;font-size:23px">자산: 단톡방이라는 소통 채널, 함께한 시간과 신뢰, 서로 다른 경험</p>
+        <p class="body">가족, 친구, 직장 팀. 세 관계 모두 단톡방이라는 같은 공간을 가진다. 소외가 일어나는 곳도, 다시 잇는 곳도 그 대화방이다.</p>
+        <div class="key"><b>Target: ‘무리 안쪽’의 구성원</b>나도 모르게 누군가를 바깥에 둘 수 있는 우리 모두. 1차 도달은 내 인스타그램 관계망</div>
       </div>
       <div class="col">
         <h3>Barriers</h3>
@@ -207,7 +199,7 @@
         <h3>Capacity</h3>
         <ul>
           <li>마음을 알아차리기<small>Compassionate</small></li>
-          <li>판단에 앞서 듣기<small>Supportive</small></li>
+          <li>짐작에 앞서 듣기<small>Supportive</small></li>
           <li>정보와 기회를 나누기<small>Connected</small></li>
           <li>선택을 존중하기<small>Empowering</small></li>
         </ul>
@@ -217,13 +209,13 @@
   </section>
 
   <!-- 4. 소셜 액션 -->
-  <section class="slide" id="s4" data-note="참여자는 단톡방에서 답장을 고르다가, 반전으로 하린의 화면에서 같은 대화를 다시 보고, 놓친 순간으로 돌아가 하린에게 직접 말을 건넵니다.">
+  <section class="slide" id="s4" data-note="참여자는 단톡방 이야기 속에서 답장을 고르다가, 반전으로 홀로 남은 친구의 화면을 보고, 놓친 순간으로 돌아가 직접 말을 건넵니다.">
     <div>
-      <p class="h-chapter">3 <span class="t">Social Action</span></p>
-      <h2 class="h2">반전이 있는<br>4분 단톡방 이야기</h2>
+      <p class="h-chapter">2 <span class="t">Social Action</span></p>
+      <h2 class="h2">반전이 있는<br>3분 단톡방 이야기</h2>
       <div class="phones">
         <div class="phone"><div class="frame"><img src="/assets/img/slides/chat1.jpg" alt="대화방 화면"></div><p><b>무리 안쪽에서</b>답장을 고르는 동안 하린의 원이 조용히 멀어진다</p></div>
-        <div class="phone"><div class="frame"><img src="/assets/img/slides/chat2.jpg" alt="하린의 화면"></div><p><b>반전, 하린의 화면</b>내가 고른 답장에 따라 하린의 밤이 달라진다</p></div>
+        <div class="phone"><div class="frame"><img src="/assets/img/slides/phone-night.jpg" alt="하린의 밤 화면"></div><p><b>반전, 하린의 화면</b>내가 고른 답장에 따라 하린의 밤이 달라진다</p></div>
         <div class="phone"><div class="frame"><img src="/assets/img/slides/chat3.jpg" alt="다시, 그 순간 화면"></div><p><b>다시, 그 순간</b>놓친 순간으로 돌아가 하린에게 직접 말을 건넨다</p></div>
       </div>
     </div>
@@ -237,8 +229,8 @@
 
 
   <!-- 4-2. 배포와 반응 -->
-  <section class="slide" id="s4b" data-note="개인 인스타그램 스토리로 관계망에 배포했고, 지금까지 22명이 방문했습니다.">
-    <p class="h-chapter">4 <span class="t">Delivery</span></p>
+  <section class="slide" id="s4b" data-note="반응형 웹으로 만들어 제 인스타그램 스토리로 배포했고, 23명이 방문해 11명이 끝까지 체험했습니다. 내일은 만든 과정까지 링크드인에 공유해, 학교와 직장 동료로 관계망을 넓힐 계획입니다.">
+    <p class="h-chapter">3 <span class="t">Delivery</span></p>
     <h2 class="h2" style="font-size:54px">개인 인스타그램 스토리로<br>관계망에 배포했다</h2>
     <div class="ev">
       <div class="ev-stories">
@@ -246,23 +238,54 @@
         <figure><div class="ev-shot"><img src="/assets/img/slides/evidence-story2.jpg" alt="인스타그램 스토리 2, 초대 장면과 링크 스티커"></div><figcaption>스토리 2 · 초대와 링크 스티커</figcaption></figure>
       </div>
       <div class="ev-right">
-        <div class="ev-dashes">
-          <figure><div class="ev-dash"><img src="/assets/img/slides/evidence-deploy.jpg" alt="Vercel 배포 정보, 공개 주소와 Ready 상태"></div><figcaption>공개 주소 배포 완료 (Ready)</figcaption></figure>
-          <figure><div class="ev-dash"><img src="/assets/img/slides/evidence-analytics.jpg" alt="Vercel Analytics, 방문자 6명"></div><figcaption>Web Analytics 방문 집계 (12월 8일 밤 화면)</figcaption></figure>
-        </div>
         <div class="stats">
           <div><b data-stat="visitors">—</b><span>방문자</span></div>
           <div><b data-stat="views">—</b><span>페이지 조회</span></div>
           <div><b data-stat="bounce">—</b><span>이탈률</span></div>
         </div>
         <p class="stats-note" id="stats-note"></p>
+        <div class="flow">
+          <div><b>23</b><span>방문</span></div><i>→</i>
+          <div><b>14</b><span>이야기 시작</span></div><i>→</i>
+          <div><b>11</b><span>반전까지</span></div><i>→</i>
+          <div><b>11</b><span>끝까지 체험</span></div>
+          <p>유입 23명 중 15명이 인스타그램 스토리에서 들어왔다</p>
+        </div>
+        <div class="ev-dashes">
+          <figure><div class="ev-dash"><img src="/assets/img/slides/evidence-analytics-1209.jpg" alt="Vercel Analytics 화면, 방문자 23명, 페이지 조회 81, 이탈률 35%"></div><figcaption>Web Analytics (12월 9일 저녁 화면)</figcaption></figure>
+          <div class="next"><b>다음 배포 · 12월 10일</b><p>링크드인에 캠페인과 만든 과정을 함께 공유해, 학교·직장 동료로 관계망을 넓힌다.</p></div>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- 4-3. 제출 이후 업데이트 -->
-  <section class="slide" id="s4c" data-note="제출 이후에는 하린의 원을 직접 끌어 잇는 단계와, 실천 약속이 모양 그대로 이어지는 소속감 지도를 더하고 있습니다.">
-    <p class="h-chapter">5 <span class="t">Update</span><span class="up-tag">제출 이후 업데이트 · 12월 9일 공개</span></p>
+  <!-- 5. 맺음 -->
+  <section class="slide" id="s5" data-note="소속감은 공동체가 함께 만들어가는 경험입니다. 감사합니다.">
+    <div data-field="ring" style="width:520px;height:390px"></div>
+    <p class="msg">어떤 공동체에 속해 있어도 때때로 외로움을 느낄 수 있습니다.<br><span style="color:var(--violet-ink)">그리고 우리는 나도 모르게, 누군가에게 그런 순간을 만들기도 합니다.</span><br>소속감은 공동체가 함께 만들어가는 경험입니다.</p>
+    <p class="sub">THE SPACE BETWEEN US · 임수연</p>
+  </section>
+
+  <!-- 부록 A. 문제의식 -->
+  <section class="slide" id="s2" data-note="(부록, 질문이 오면) 이 캠페인은 분명 공동체의 구성원인데 바깥에 있는 것처럼 느꼈던 개인적인 경험에서 출발했습니다.">
+    <div>
+      <p class="h-chapter">부록 A <span class="t">문제의식</span></p>
+      <p class="q">나는 분명 그 공동체의<br>구성원이었다. 그런데 왜<br>때때로 바깥에 있는 것처럼<br>느꼈을까?</p>
+      <p class="then">그리고, 혹시 나도 누군가에게<br>그런 순간을 만들어준 적은 없을까?</p>
+    </div>
+    <div style="padding-top:62px">
+      <div class="rows">
+        <div><b>가족</b><p>다수와 다른 마음이 ‘예민함’으로 여겨질 때<span>정서적 비인정, 참여 기회의 배제</span></p></div>
+        <div><b>친구</b><p>나 없이 쌓인 추억 사이에 앉아 있을 때<span>관계적 배제, 친밀도의 차이</span></p></div>
+        <div><b>직장</b><p>모두를 챙기는 자리에서 정작 혼자일 때<span>역할적 고립, 관계적 신뢰의 어려움</span></p></div>
+      </div>
+      <p class="muted" style="font-size:23px;line-height:1.55;margin-top:30px">모든 소외를 트라우마로 보지는 않는다. 다만 사회적 지지는 트라우마 이후 회복을 돕는 중요한 보호 요인이고, 소외가 쌓이면 마음을 표현하고 도움을 청하는 길, 곧 그 지지에 닿는 길이 좁아질 수 있다.</p>
+    </div>
+  </section>
+
+  <!-- 부록 B. 제출 이후 업데이트 -->
+  <section class="slide" id="s4c" data-note="(부록, 질문이 오면) 제출 이후 하린의 원을 직접 끌어 잇는 단계와, 실천 약속이 모양 그대로 이어지는 소속감 지도를 더해 12월 9일 공개했습니다.">
+    <p class="h-chapter">부록 B <span class="t">Update</span><span class="up-tag">제출 이후 업데이트 · 12월 9일 공개</span></p>
     <h2 class="h2">보는 이야기에서, 직접 잇는 경험으로</h2>
     <div class="up">
       <div class="phone"><div class="frame"><img src="/assets/img/slides/phone-night.jpg" alt="하린의 밤 화면"></div><p><b>하린의 밤</b>반전 뒤, 같은 대화를 하린의 밤 화면으로 다시 본다</p></div>
@@ -274,16 +297,9 @@
     </div>
   </section>
 
-  <!-- 5. 맺음 -->
-  <section class="slide" id="s5" data-note="어떤 공동체에 속해 있어도 때때로 외로움을 느낄 수 있습니다. 그리고 우리는 나도 모르게 그런 순간을 만들기도 합니다. 소속감은 공동체가 함께 만들어가는 경험입니다. 감사합니다.">
-    <div data-field="ring" style="width:520px;height:390px"></div>
-    <p class="msg">어떤 공동체에 속해 있어도 때때로 외로움을 느낄 수 있습니다.<br><span style="color:var(--violet-ink)">그리고 우리는 나도 모르게, 누군가에게 그런 순간을 만들기도 합니다.</span><br>소속감은 공동체가 함께 만들어가는 경험입니다.</p>
-    <p class="sub">THE SPACE BETWEEN US · 임수연</p>
-  </section>
-
-  <!-- 부록 A. 로직모델 -->
+  <!-- 부록 C. 로직모델 -->
   <section class="slide" id="a1" data-note="(부록, 질문이 오면) 로직모델입니다. 기대 변화는 아직 검증된 효과가 아니라 기대하는 변화로 두었습니다.">
-    <p class="appx-tag">부록 A</p>
+    <p class="appx-tag">부록 C</p>
     <h2 class="h2" style="margin-top:14px">로직모델</h2>
     <dl class="lm">
       <div><dt>Problem</dt><dd>단톡방으로 이어진 관계 기반 공동체 안의 보이지 않는 소외</dd></div>
@@ -297,9 +313,9 @@
     <p class="muted" style="font-size:21px;margin-top:20px">Outcome과 Impact는 기대하는 변화이며, 검증된 효과가 아니다.</p>
   </section>
 
-  <!-- 부록 B. 설계와 윤리 -->
+  <!-- 부록 D. 설계와 윤리 -->
   <section class="slide" id="a2" data-note="(부록, 질문이 오면) 설계 장치와 윤리적 고려, 다음 단계입니다.">
-    <p class="appx-tag">부록 B</p>
+    <p class="appx-tag">부록 D</p>
     <h2 class="h2" style="margin-top:14px">설계 원칙, 윤리적 고려, 다음 단계</h2>
     <div class="three">
       <div><h3>세 가지 설계 장치</h3><ul>
@@ -315,7 +331,7 @@
         <li>언제든 멈출 수 있고, 개인 경험 입력을 요구하지 않는다</li></ul></div>
       <div><h3>한계와 다음 단계</h3><ul>
         <li>효과는 아직 검증되지 않았다</li>
-        <li>배포 후 반응(방문 22명)을 리플렉션에 반영</li>
+        <li>배포 후 반응(방문 23명, 완주 11명)과 링크드인 공유 반응을 리플렉션에 반영</li>
         <li>사전·사후 탐색 문항으로 인식 변화 살펴보기</li>
         <li>업데이트 버전 공개(12월 9일): 하린의 원 잇기, 소속감 지도(원할 때만, 약속의 종류와 시각만 익명 저장)</li></ul></div>
     </div>
@@ -329,7 +345,7 @@
 <script src="/assets/js/qrcode.js"></script>
 <script>
   /* 발표 당일 숫자만 바꾸면 됩니다 (null이면 — 로 표시) */
-  const RESULTS = { visitors: 22, views: 54, bounce: '33%', note: 'Vercel Web Analytics 기준, 12월 9일 수업 전 (12월 8일 배포 후 누적)' };
+  const RESULTS = { visitors: 23, views: 81, bounce: '35%', note: 'Vercel Web Analytics 기준, 12월 9일 저녁 (12월 8일 배포 후 누적)' };
   const SITE_URL = 'https://the-space-between-us-lilac.vercel.app';
 
   const siteUrl = /^(localhost|127\.|0\.0\.0\.0)/.test(location.hostname) ? SITE_URL : location.origin;
