@@ -96,6 +96,19 @@
 
     /* 4-2 배포 증거 */
     #s4b { padding-top: 92px; }
+    .up-tag { margin-left: 10px; font-size: 20px; font-weight: 600; color: var(--violet-ink); border: 1.5px dashed rgba(106, 77, 176, .45); border-radius: 999px; padding: 6px 16px; }
+    .up { display: flex; gap: 46px; margin-top: 36px; align-items: flex-start; }
+    .up .phone { width: 262px; }
+    .up .phone .frame { width: 262px; height: 568px; border-radius: 34px; }
+    .mapcard { width: 760px; }
+    .mapframe { width: 760px; height: 568px; border-radius: 38px; overflow: hidden; background: #fff; border: 1.5px solid rgba(38, 48, 87, .15); box-shadow: 0 24px 60px rgba(38, 48, 87, .12); }
+    .mapframe video { width: 100%; height: 100%; object-fit: contain; display: block; background: #fff; }
+    .mapcard p { font-size: 22px; line-height: 1.45; margin-top: 18px; color: var(--ink); }
+    .mapcard p b { display: block; color: var(--forest); font-size: 24px; }
+    .mapcard .ex { display: block; font-size: 18px; color: var(--ink-2); margin-top: 6px; }
+    .notes { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); width: min(1100px, 92vw); background: rgba(38, 48, 87, .92); color: #F4F3F9; border-radius: 18px; padding: 16px 22px; font-size: 18px; line-height: 1.6; z-index: 10; display: none; }
+    .notes.on { display: block; }
+    .notes small { display: block; font-size: 13px; opacity: .7; margin-bottom: 4px; }
     .ev { display: grid; grid-template-columns: 640px 1fr; gap: 72px; margin-top: 36px; }
     .ev-stories { display: flex; gap: 28px; }
     .ev-stories figure { margin: 0; width: 306px; }
@@ -142,7 +155,7 @@
 <div class="deck" id="deck">
 
   <!-- 1. 표지 -->
-  <section class="slide" id="s1">
+  <section class="slide" id="s1" data-note="안녕하세요. 'THE SPACE BETWEEN US', 같은 원 안에서 다른 거리를 느끼는 순간에 대한 캠페인입니다.">
     <div>
       <h1 class="big">THE SPACE<br>BETWEEN US</h1>
       <p class="tag">같은 원 안에서, 다른 거리를 느끼다.</p>
@@ -152,7 +165,7 @@
   </section>
 
   <!-- 2. 문제의식 -->
-  <section class="slide" id="s2">
+  <section class="slide" id="s2" data-note="분명 그 공동체에 속해 있는데 바깥에 있는 것처럼 느낀 적 있으신가요? 그리고 혹시 나도 모르게 누군가에게 그런 순간을 만든 적은 없을까요?">
     <div>
       <p class="h-chapter">1 <span class="t">문제의식</span></p>
       <p class="q">나는 분명 그 공동체의<br>구성원이었다. 그런데 왜<br>때때로 바깥에 있는 것처럼<br>느꼈을까?</p>
@@ -169,7 +182,7 @@
   </section>
 
   <!-- 3. 공동체와 역량 -->
-  <section class="slide" id="s3">
+  <section class="slide" id="s3" data-note="단톡방으로 이어진 관계 공동체에서, 의도 없이 생기는 소외를 장벽으로 보고, 서로를 알아차리고 잇는 관계적 포용 역량을 키우고자 했습니다.">
     <p class="h-chapter">2 <span class="t">공동체, 장벽, 키울 역량</span></p>
     <h2 class="h2">의도가 없어도, 소외는 일어난다.</h2>
     <p class="body muted" style="margin-top:14px;font-size:27px">평소 묻힌 말을 알아차리는 공동체가, 힘든 일이 닥쳤을 때 누구도 혼자 두지 않는 공동체가 된다.</p>
@@ -204,7 +217,7 @@
   </section>
 
   <!-- 4. 소셜 액션 -->
-  <section class="slide" id="s4">
+  <section class="slide" id="s4" data-note="참여자는 단톡방에서 답장을 고르다가, 반전으로 하린의 화면에서 같은 대화를 다시 보고, 놓친 순간으로 돌아가 하린에게 직접 말을 건넵니다.">
     <div>
       <p class="h-chapter">3 <span class="t">Social Action</span></p>
       <h2 class="h2">반전이 있는<br>4분 단톡방 이야기</h2>
@@ -224,7 +237,7 @@
 
 
   <!-- 4-2. 배포와 반응 -->
-  <section class="slide" id="s4b">
+  <section class="slide" id="s4b" data-note="개인 인스타그램 스토리로 관계망에 배포했고, 지금까지 22명이 방문했습니다.">
     <p class="h-chapter">4 <span class="t">Delivery</span></p>
     <h2 class="h2" style="font-size:54px">개인 인스타그램 스토리로<br>관계망에 배포했다</h2>
     <div class="ev">
@@ -235,27 +248,41 @@
       <div class="ev-right">
         <div class="ev-dashes">
           <figure><div class="ev-dash"><img src="/assets/img/slides/evidence-deploy.jpg" alt="Vercel 배포 정보, 공개 주소와 Ready 상태"></div><figcaption>공개 주소 배포 완료 (Ready)</figcaption></figure>
-          <figure><div class="ev-dash"><img src="/assets/img/slides/evidence-analytics.jpg" alt="Vercel Analytics, 방문자 6명"></div><figcaption>Web Analytics 방문 집계</figcaption></figure>
+          <figure><div class="ev-dash"><img src="/assets/img/slides/evidence-analytics.jpg" alt="Vercel Analytics, 방문자 6명"></div><figcaption>Web Analytics 방문 집계 (12월 8일 밤 화면)</figcaption></figure>
         </div>
         <div class="stats">
           <div><b data-stat="visitors">—</b><span>방문자</span></div>
-          <div><b data-stat="reveal">—</b><span>반전까지</span></div>
-          <div><b data-stat="completed">—</b><span>체험 완료</span></div>
+          <div><b data-stat="views">—</b><span>페이지 조회</span></div>
+          <div><b data-stat="bounce">—</b><span>이탈률</span></div>
         </div>
         <p class="stats-note" id="stats-note"></p>
       </div>
     </div>
   </section>
 
+  <!-- 4-3. 제출 이후 업데이트 -->
+  <section class="slide" id="s4c" data-note="제출 이후에는 하린의 원을 직접 끌어 잇는 단계와, 실천 약속이 모양 그대로 이어지는 소속감 지도를 더하고 있습니다.">
+    <p class="h-chapter">5 <span class="t">Update</span><span class="up-tag">제출 이후 업데이트 · 공개 전 점검 중</span></p>
+    <h2 class="h2">보는 이야기에서, 직접 잇는 경험으로</h2>
+    <div class="up">
+      <div class="phone"><div class="frame"><img src="/assets/img/slides/phone-night.jpg" alt="하린의 밤 화면"></div><p><b>하린의 밤</b>반전 뒤, 같은 대화를 하린의 밤 화면으로 다시 본다</p></div>
+      <div class="phone"><div class="frame"><img src="/assets/img/slides/phone-link.jpg" alt="하린의 원을 끌어 잇는 화면"></div><p><b>하린의 원 잇기</b>마지막엔 하린의 원을 직접 끌어 무리 곁에 놓는다</p></div>
+      <div class="mapcard">
+        <div class="mapframe"><video src="/assets/img/slides/map-loop.mp4" poster="/assets/img/slides/map-poster.jpg" autoplay loop muted playsinline></video></div>
+        <p><b>소속감 지도</b>고른 실천 약속이 그 모양 그대로 놓이고, 앞선 약속들과 이어진다<span class="ex">예시 데이터로 본 화면 · 약속의 종류와 시각만 익명 저장</span></p>
+      </div>
+    </div>
+  </section>
+
   <!-- 5. 맺음 -->
-  <section class="slide" id="s5">
+  <section class="slide" id="s5" data-note="어떤 공동체에 속해 있어도 때때로 외로움을 느낄 수 있습니다. 그리고 우리는 나도 모르게 그런 순간을 만들기도 합니다. 소속감은 공동체가 함께 만들어가는 경험입니다. 감사합니다.">
     <div data-field="ring" style="width:520px;height:390px"></div>
     <p class="msg">어떤 공동체에 속해 있어도 때때로 외로움을 느낄 수 있습니다.<br><span style="color:var(--violet-ink)">그리고 우리는 나도 모르게, 누군가에게 그런 순간을 만들기도 합니다.</span><br>소속감은 공동체가 함께 만들어가는 경험입니다.</p>
     <p class="sub">THE SPACE BETWEEN US · 임수연</p>
   </section>
 
   <!-- 부록 A. 로직모델 -->
-  <section class="slide" id="a1">
+  <section class="slide" id="a1" data-note="(부록, 질문이 오면) 로직모델입니다. 기대 변화는 아직 검증된 효과가 아니라 기대하는 변화로 두었습니다.">
     <p class="appx-tag">부록 A</p>
     <h2 class="h2" style="margin-top:14px">로직모델</h2>
     <dl class="lm">
@@ -271,7 +298,7 @@
   </section>
 
   <!-- 부록 B. 설계와 윤리 -->
-  <section class="slide" id="a2">
+  <section class="slide" id="a2" data-note="(부록, 질문이 오면) 설계 장치와 윤리적 고려, 다음 단계입니다.">
     <p class="appx-tag">부록 B</p>
     <h2 class="h2" style="margin-top:14px">설계 원칙, 윤리적 고려, 다음 단계</h2>
     <div class="three">
@@ -288,20 +315,21 @@
         <li>언제든 멈출 수 있고, 개인 경험 입력을 요구하지 않는다</li></ul></div>
       <div><h3>한계와 다음 단계</h3><ul>
         <li>효과는 아직 검증되지 않았다</li>
-        <li>12월 8일 배포 후 반응을 리플렉션에 반영</li>
+        <li>배포 후 반응(방문 22명)을 리플렉션에 반영</li>
         <li>사전·사후 탐색 문항으로 인식 변화 살펴보기</li>
-        <li>Belonging Map: 익명 실천 약속을 모아 공동체 지도로 보여 주기</li></ul></div>
+        <li>업데이트 버전 공개: 하린의 원 잇기, 소속감 지도(원할 때만, 약속의 종류와 시각만 익명 저장)</li></ul></div>
     </div>
   </section>
 </div>
-<div class="hint" id="hint">→ 키 또는 화면 오른쪽 클릭으로 넘겨요</div>
+<div class="hint" id="hint">→ 키 또는 화면 오른쪽 클릭으로 넘겨요 · N 키로 대본 보기</div>
 <div class="counter" id="counter"></div>
+<div class="notes" id="notes" aria-live="polite"></div>
 
 <script src="/assets/js/field.js"></script>
 <script src="/assets/js/qrcode.js"></script>
 <script>
   /* 발표 당일 숫자만 바꾸면 됩니다 (null이면 — 로 표시) */
-  const RESULTS = { visitors: 6, reveal: null, completed: null, note: 'Vercel Web Analytics 기준, 12월 8일 23:44 (방문자 1주 누적). 9일 오전에 갱신' };
+  const RESULTS = { visitors: 22, views: 54, bounce: '33%', note: 'Vercel Web Analytics 기준, 12월 9일 수업 전 (12월 8일 배포 후 누적)' };
   const SITE_URL = 'https://the-space-between-us-lilac.vercel.app';
 
   const siteUrl = /^(localhost|127\.|0\.0\.0\.0)/.test(location.hostname) ? SITE_URL : location.origin;
@@ -339,7 +367,7 @@
   // 반응 숫자
   Object.keys(RESULTS).forEach((k) => {
     const el = document.querySelector(`[data-stat="${k}"]`);
-    if (el && RESULTS[k] !== null) el.textContent = Number(RESULTS[k]).toLocaleString('ko-KR');
+    if (el && RESULTS[k] !== null) el.textContent = typeof RESULTS[k] === 'string' ? RESULTS[k] : Number(RESULTS[k]).toLocaleString('ko-KR');
   });
   document.getElementById('stats-note').textContent = RESULTS.note;
 
@@ -358,13 +386,17 @@
     counter.textContent = `${i + 1} / ${slides.length}`;
     history.replaceState(null, '', '#' + (i + 1));
     if (i > 0) hint.style.opacity = 0;
+    const note = slides[i].dataset.note || '';
+    notesEl.innerHTML = `<small>대본 ${i + 1} / ${slides.length} · N 키로 숨기기</small>${note}`;
   }
+  const notesEl = document.getElementById('notes');
   window.addEventListener('resize', fit);
   document.addEventListener('keydown', (e) => {
     if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); show(i + 1); }
     else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); show(i - 1); }
     else if (e.key === 'Home') show(0);
     else if (e.key === 'End') show(slides.length - 1);
+    else if (e.key === 'n' || e.key === 'N') notesEl.classList.toggle('on');
     else if (e.key === 'f' || e.key === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); }
   });
   document.addEventListener('click', (e) => { show(e.clientX > window.innerWidth / 3 ? i + 1 : i - 1); });
